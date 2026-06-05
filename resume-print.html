@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Robert Hartle — Curriculum Vitae</title>
+  <meta name="description" content="Robert Hartle — DevOps / SRE / Platform & InfoSec Engineer · Printable A4 CV." />
+  <style>
+    /* ──────────────────────────────────────────────────────────
+       Printable European CV — modelled on patterns common to
+       top devsec / aiops / mlops profiles (LinkedIn, GitHub, EU
+       Europass). Conservative, ATS-friendly, single accent.
+       A4 portrait, 18mm margins, 2-page maximum target.
+       ────────────────────────────────────────────────────────── */
+
+    @page {
+      size: A4;
+      margin: 18mm 16mm 16mm 16mm;
+      @bottom-center {
+        content: "Robert Hartle · robert@hartle.tech · +351 914 086 535 · hartle.tech";
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: 8pt;
+        color: #5a6470;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+        font-size: 8pt;
+        color: #5a6470;
+      }
+    }
+
+    :root {
+      --ink:        #111418;
+      --ink-soft:   #2a2f37;
+      --muted:      #5a6470;
+      --rule:       #cfd5dc;
+      --rule-soft:  #e3e7eb;
+      --accent:     #0f5132;
+      --accent-soft:#dff1e6;
+      --paper:      #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    body {
+      font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.42;
+    }
+
+    a { color: var(--ink); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Masthead ──────────────────────────────────────── */
+    .masthead {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 14px;
+    }
+    .masthead .name {
+      font-size: 22pt;
+      font-weight: 700;
+      letter-spacing: -0.4pt;
+      line-height: 1;
+      margin: 0;
+    }
+    .masthead .role {
+      font-size: 10pt;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.4pt;
+      text-transform: uppercase;
+    }
+    .masthead .contact {
+      font-size: 8.5pt;
+      text-align: right;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+    .masthead .contact .row {
+      display: flex; justify-content: flex-end; gap: 6px;
+    }
+    .masthead .contact .lbl {
+      color: var(--muted);
+      letter-spacing: 0.3pt;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+      align-self: center;
+    }
+
+    /* ── Section headings ──────────────────────────────── */
+    h2 {
+      font-size: 9pt;
+      letter-spacing: 1.5pt;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 14px 0 6px;
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* ── Summary ───────────────────────────────────────── */
+    .summary {
+      font-size: 9.6pt;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin: 0 0 4px;
+    }
+
+    /* ── Skills grid ───────────────────────────────────── */
+    .skills {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      row-gap: 4px;
+      column-gap: 14px;
+      font-size: 9.4pt;
+    }
+    .skills .k {
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.2pt;
+    }
+    .skills .v { color: var(--ink-soft); }
+    .skills .v .sep { color: var(--rule); padding: 0 4px; }
+
+    /* ── Experience entries ────────────────────────────── */
+    .xp { display: flex; flex-direction: column; gap: 11px; }
+    .xp .item { page-break-inside: avoid; }
+    .xp .head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 12px;
+      margin-bottom: 2px;
+    }
+    .xp .role  { font-size: 10.2pt; font-weight: 600; }
+    .xp .org   { font-weight: 500; color: var(--accent); }
+    .xp .when  {
+      font-size: 8.6pt; color: var(--muted);
+      letter-spacing: 0.3pt;
+      white-space: nowrap;
+    }
+    .xp .where { font-size: 8.6pt; color: var(--muted); margin-bottom: 4px; }
+    .xp ul { margin: 4px 0 0 16px; padding: 0; }
+    .xp li { margin: 1.5px 0; font-size: 9.4pt; line-height: 1.42; color: var(--ink-soft); }
+
+    /* ── Lower three-column block ─────────────────────── */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.05fr 1.4fr 0.9fr;
+      gap: 16px;
+    }
+    .grid-3 .col { page-break-inside: avoid; }
+    .grid-3 .ed-item, .grid-3 .cert-item { margin-bottom: 6px; font-size: 9.2pt; line-height: 1.4; }
+    .grid-3 .ed-item .t { font-weight: 600; }
+    .grid-3 .ed-item .o { color: var(--muted); }
+    .grid-3 .cert-item .a { font-weight: 600; }
+    .grid-3 .cert-item .d { color: var(--muted); }
+    .grid-3 .lang-item {
+      display: flex; justify-content: space-between;
+      padding: 2px 0;
+      border-bottom: 1px dotted var(--rule-soft);
+      font-size: 9.2pt;
+    }
+    .grid-3 .lang-item:last-child { border-bottom: 0; }
+    .grid-3 .lang-item .lvl { color: var(--muted); font-size: 8.6pt; }
+
+    /* ── Print tweaks ──────────────────────────────────── */
+    @media print {
+      a { color: inherit; }
+      .xp .item, h2 { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <div>
+      <h1 class="name">Robert Hartle</h1>
+      <div class="role">DevOps · SRE · Platform &amp; InfoSec Engineer</div>
+    </div>
+    <div class="contact">
+      <div class="row"><span class="lbl">Email</span><span>robert@hartle.tech</span></div>
+      <div class="row"><span class="lbl">Phone</span><span>+351 914 086 535</span></div>
+      <div class="row"><span class="lbl">Web</span><span>hartle.tech</span></div>
+      <div class="row"><span class="lbl">LinkedIn</span><span>linkedin.com/in/trebordias</span></div>
+      <div class="row"><span class="lbl">Status</span><span>Remote-only · open to relocation</span></div>
+    </div>
+  </header>
+
+  <h2>Profile</h2>
+  <p class="summary">
+    DevOps / SRE and information-security engineer with 13+ years operating CNCF-aligned platforms,
+    auditable CI/CD, robotics &amp; edge delivery, and AI-ready GPU infrastructure across eight
+    industries. Strong fit for environments where deployment quality, traceability, automation and
+    security controls have to survive both audit pressure and production incidents.
+  </p>
+
+  <h2>Core Competencies</h2>
+  <div class="skills">
+    <div class="k">Platforms</div>
+    <div class="v">Kubernetes<span class="sep">·</span>OpenShift<span class="sep">·</span>Rancher<span class="sep">·</span>AWS<span class="sep">·</span>Azure<span class="sep">·</span>GCP<span class="sep">·</span>OVHcloud<span class="sep">·</span>Hetzner<span class="sep">·</span>On-prem<span class="sep">·</span>Hybrid</div>
+
+    <div class="k">Delivery</div>
+    <div class="v">GitHub Actions<span class="sep">·</span>Azure DevOps<span class="sep">·</span>GitLab CI<span class="sep">·</span>Bitbucket<span class="sep">·</span>Jenkins<span class="sep">·</span>GitOps<span class="sep">·</span>Flux<span class="sep">·</span>Helm</div>
+
+    <div class="k">IaC &amp; Automation</div>
+    <div class="v">Terraform / OpenTofu<span class="sep">·</span>Terraform Cloud<span class="sep">·</span>Terrakube<span class="sep">·</span>Ansible / AWX<span class="sep">·</span>CloudFormation<span class="sep">·</span>Python<span class="sep">·</span>Bash<span class="sep">·</span>PowerShell</div>
+
+    <div class="k">AI / MLOps</div>
+    <div class="v">GPU containers (A100/H100)<span class="sep">·</span>Model serving (vLLM, TGI)<span class="sep">·</span>Kubeflow<span class="sep">·</span>Ray<span class="sep">·</span>MLflow<span class="sep">·</span>Document grounding / RAG<span class="sep">·</span>Agentic systems</div>
+
+    <div class="k">Security / Compliance</div>
+    <div class="v">DevSecOps<span class="sep">·</span>OWASP<span class="sep">·</span>SonarQube<span class="sep">·</span>Snyk<span class="sep">·</span>Trivy / Syft / SBOM<span class="sep">·</span>HashiCorp Vault / OpenBao<span class="sep">·</span>Zero-trust<span class="sep">·</span>Sigstore / SLSA<span class="sep">·</span>ITIL</div>
+
+    <div class="k">Observability</div>
+    <div class="v">Prometheus<span class="sep">·</span>Grafana<span class="sep">·</span>Loki<span class="sep">·</span>Tempo<span class="sep">·</span>OpenTelemetry<span class="sep">·</span>ELK / OpenSearch<span class="sep">·</span>Datadog<span class="sep">·</span>Dynatrace</div>
+
+    <div class="k">Identity / OS</div>
+    <div class="v">Active Directory<span class="sep">·</span>Entra ID<span class="sep">·</span>OIDC / SAML<span class="sep">·</span>Authentik / Keycloak<span class="sep">·</span>Linux<span class="sep">·</span>Windows Server</div>
+
+    <div class="k">Robotics / Edge</div>
+    <div class="v">Embedded systems (C, C++, ASM)<span class="sep">·</span>Cross-platform build systems<span class="sep">·</span>OTA pipelines<span class="sep">·</span>Edge fleet delivery</div>
+
+    <div class="k">Collaboration</div>
+    <div class="v">Jira<span class="sep">·</span>Confluence<span class="sep">·</span>Agile / Scrum<span class="sep">·</span>Technical writing<span class="sep">·</span>Runbooks &amp; onboarding</div>
+  </div>
+
+  <h2>Experience</h2>
+  <div class="xp">
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">DevOps / DevSecOps Consultant</span> · <span class="org">HARTLE.TECH</span></div>
+        <div class="when">2025 — Present</div>
+      </div>
+      <div class="where">Portugal — Remote · Robotics, Banking, ERP, E-commerce, SaaS, AI / LLM</div>
+      <ul>
+        <li>Built GitHub Actions CI/CD and Make-based cross-platform build systems for robotics firmware (C / C++ / Assembly) with controlled release and OTA delivery to edge devices.</li>
+        <li>Designed CNCF-aligned cloud-native CI/CD for aerospace &amp; defense workloads under strict change-control, traceability and compliance constraints.</li>
+        <li>Stood up GPU-enabled Linux container platforms for on-prem and cloud LLMs; built Python pipelines for document grounding and exposed models via Dockerized OpenAI-compatible REST APIs.</li>
+        <li>Operated Terraform-based IaC across AWS, Azure, GCP and on-prem — Kubernetes &amp; OpenShift on Linux and Windows Server with AD / Entra ID integration.</li>
+        <li>Led pieces of large CI/CD modernization: GoCD → GitHub Actions, GHES → GH Cloud, Nexus, Dynatrace, IBM API Connect, ServiceNow + ITIL automation.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">DevOps Engineer</span> · <span class="org">PrimeIT</span></div>
+        <div class="when">2023 — 2024</div>
+      </div>
+      <div class="where">Remote · Europe — SEO &amp; compliance SaaS</div>
+      <ul>
+        <li>Operated on-prem and EKS Kubernetes platforms for a global compliance-sensitive SaaS product.</li>
+        <li>Built GitHub Actions CI/CD integrated with Terraform Cloud for controlled, auditable deployments.</li>
+        <li>Maintained Ansible / AWX configuration management for secure, repeatable environments; integrated Jira, GitHub and Slack for end-to-end delivery traceability.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">DevOps / DevSecOps Engineer</span> · <span class="org">Encora Inc</span></div>
+        <div class="when">2021 — 2023</div>
+      </div>
+      <div class="where">Remote · Brazil — International logistics, Aerospace &amp; Defense, Media &amp; Audiovisual</div>
+      <ul>
+        <li>Designed Bitbucket Pipelines for high-volume logistics platforms; executed a hundreds-of-GB Oracle → MariaDB migration with Liquibase, minimal downtime and full auditability.</li>
+        <li>Integrated SonarQube and Snyk into CI/CD across enterprise workloads for quality and security gating.</li>
+        <li>Two-engineer installer team rewriting deployment frameworks for mission-critical aerospace &amp; defense — converting Terraform to Cloudify blueprints and building Kubernetes delivery platforms.</li>
+        <li>Operated Azure-hosted infrastructure for global media platforms; Vercel- and Sitecore-based delivery pipelines.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">IT Security · DevOps · Software Engineer</span> · <span class="org">Independent Contractor</span></div>
+        <div class="when">2015 — 2020</div>
+      </div>
+      <div class="where">Remote — SMEs &amp; multi-industry</div>
+      <ul>
+        <li>Python, Bash and PowerShell automation across Linux and Windows Server estates.</li>
+        <li>Designed Active Directory and Entra ID infrastructures; OWASP-aligned pentesting and IT security consulting for SMEs.</li>
+        <li>Static / front-end web (HTML, CSS, JS, Jekyll, Hugo, GitHub Pages); custom macOS and Linux workstation builds.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">IT Analyst</span> · <span class="org">City Hall</span></div>
+        <div class="when">2018 — 2019</div>
+      </div>
+      <div class="where">Brazil — Government, healthcare</div>
+      <ul>
+        <li>Systems and network administration for municipal government and hospital infrastructure.</li>
+        <li>Rebuilt municipal hospital and maternity networks; enforced security controls for sensitive medical and government data.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">Junior DevOps Engineer</span> · <span class="org">Focus Sistemas</span></div>
+        <div class="when">2018 — 2019</div>
+      </div>
+      <div class="where">Brazil — Internal IT</div>
+      <ul>
+        <li>Built VirtualBox, Hyper-V, AWS and Docker dev/QA environments; deployed GitLab, Mattermost, OwnCloud, NGINX.</li>
+        <li>Implemented AWS EC2, Route 53, SNS/WorkMail, Lightsail; led SVN → Git migration; built Ansible and shell automation.</li>
+      </ul>
+    </div>
+
+    <div class="item">
+      <div class="head">
+        <div><span class="role">DevOps / DevSecOps Engineer</span> · <span class="org">Controplan</span></div>
+        <div class="when">2012 — 2015</div>
+      </div>
+      <div class="where">Brazil — ERP, e-commerce</div>
+      <ul>
+        <li>Cloud-native CI/CD for ERP and e-commerce platforms across backend services, integrations and customer-facing apps.</li>
+        <li>IaC and automated provisioning to standardize dev / staging / production environments; containerised workloads with monitoring, logging and alerting for production operations and incident response.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <h2>Education · Certifications · Languages</h2>
+  <div class="grid-3">
+    <div class="col">
+      <div style="font-weight:600; font-size:9pt; color:var(--muted); letter-spacing:1pt; text-transform:uppercase; margin-bottom:6px;">Education</div>
+      <div class="ed-item"><div class="t">BSc · Computer Information Systems</div><div class="o">Universidade Federal Fluminense</div></div>
+      <div class="ed-item"><div class="t">Network Administration</div><div class="o">SENAC</div></div>
+      <div class="ed-item"><div class="t">Full-Stack Developer Bootcamp</div><div class="o">IGTI</div></div>
+    </div>
+    <div class="col">
+      <div style="font-weight:600; font-size:9pt; color:var(--muted); letter-spacing:1pt; text-transform:uppercase; margin-bottom:6px;">Certifications</div>
+      <div class="cert-item"><span class="a">AWS Certified SysOps Administrator</span> — Associate <span class="d">(Amazon Web Services)</span></div>
+      <div class="cert-item"><span class="a">Docker Certified Associate</span> <span class="d">(Docker, Inc.)</span></div>
+      <div class="cert-item"><span class="a">Offensive Security Wireless Professional (OSWP)</span> <span class="d">(OffSec)</span></div>
+      <div class="cert-item"><span class="a">Red Hat Certified System Administrator (RHCSA)</span> <span class="d">(Red Hat)</span></div>
+      <div class="cert-item"><span class="a">Microsoft Certified Solutions Expert (MCSE)</span> <span class="d">(Microsoft)</span></div>
+    </div>
+    <div class="col">
+      <div style="font-weight:600; font-size:9pt; color:var(--muted); letter-spacing:1pt; text-transform:uppercase; margin-bottom:6px;">Languages</div>
+      <div class="lang-item"><span>English</span><span class="lvl">Native</span></div>
+      <div class="lang-item"><span>Portuguese</span><span class="lvl">Native</span></div>
+      <div class="lang-item"><span>Spanish</span><span class="lvl">Intermediate (B1)</span></div>
+      <div class="lang-item"><span>French</span><span class="lvl">Beginner (A1)</span></div>
+    </div>
+  </div>
+
+  <h2>Selected Side Projects</h2>
+  <div class="xp">
+    <div class="item">
+      <div class="head">
+        <div><span class="role">Self-hosted Platform Lab</span> · <span class="org">lab.hartle.tech</span></div>
+        <div class="when">2025 — Present</div>
+      </div>
+      <ul>
+        <li>k3s + Flux GitOps, OpenBao (Vault fork), Forgejo + Forgejo Actions, CNPG Postgres, Authentik OIDC, Caddy edge, Tailscale tailnet, full IaC via Terraform + Ansible — every workload reproducible from a single git push.</li>
+        <li>Public products: <i>medusa</i> (ESP32-S3 pentest case kit), <i>dumpsock</i> (socket-dump diagnostics utility), <i>neartrace</i> (Android BLE proximity tracer).</li>
+      </ul>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>HARTLE.TECH - Platform Engineering Resume</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    @page {
+      size: Letter;
+      margin: 0;
+      background: #03100a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #03100a;
+      color: #d7eee0;
+      font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 8.65pt;
+      line-height: 1.43;
+    }
+
+    body {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      position: relative;
+      width: 8.5in;
+      min-height: 11in;
+      padding: 0.46in 0.53in 0.42in;
+      overflow: hidden;
+      background:
+        radial-gradient(5.8in 3.8in at 12% 4%, rgba(92, 255, 168, 0.11), transparent 62%),
+        radial-gradient(5.2in 3.4in at 92% 96%, rgba(92, 216, 255, 0.06), transparent 60%),
+        linear-gradient(180deg, #06180f 0%, #03100a 38%, #020a06 100%);
+      page-break-after: always;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.18) 3px, rgba(0, 0, 0, 0.18) 4px),
+        linear-gradient(to right, rgba(92, 255, 168, 0.045) 1px, transparent 1px);
+      background-size: 100% 4px, 0.55in 100%;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .page::after {
+      content: "";
+      position: absolute;
+      inset: 0.18in;
+      border: 1px solid rgba(92, 255, 168, 0.13);
+      box-shadow: inset 0 0 42px rgba(92, 255, 168, 0.04);
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.2in;
+      padding-bottom: 0.16in;
+      border-bottom: 1px solid rgba(92, 255, 168, 0.2);
+      color: #7ea696;
+      font-size: 7.2pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .led {
+      display: inline-block;
+      width: 0.065in;
+      height: 0.065in;
+      margin-right: 0.045in;
+      border-radius: 50%;
+      background: #5cffa8;
+      box-shadow: 0 0 10px rgba(92, 255, 168, 0.86);
+      vertical-align: 0.005in;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 2.18in;
+      gap: 0.32in;
+      margin: 0.23in 0 0.22in;
+      align-items: start;
+    }
+
+    h1 {
+      margin: 0;
+      color: #f0fff6;
+      font-size: 30pt;
+      line-height: 0.93;
+      letter-spacing: 0;
+      font-weight: 700;
+      text-shadow: 0 0 18px rgba(92, 255, 168, 0.22);
+    }
+
+    .subtitle {
+      margin-top: 0.13in;
+      color: #5cffa8;
+      font-size: 10.3pt;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .value {
+      margin-top: 0.15in;
+      max-width: 5.1in;
+      color: #a4cbb5;
+      font-size: 9.4pt;
+      line-height: 1.52;
+    }
+
+    .terminal {
+      padding: 0.14in;
+      border: 1px solid rgba(92, 255, 168, 0.22);
+      background: rgba(2, 10, 6, 0.72);
+      box-shadow: 0 0 26px rgba(92, 255, 168, 0.08);
+    }
+
+    .terminal .cmd {
+      color: #5cffa8;
+      font-weight: 600;
+      margin-bottom: 0.06in;
+    }
+
+    .terminal .line {
+      color: #d7eee0;
+      margin: 0.035in 0;
+    }
+
+    .terminal .muted {
+      color: #7ea696;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.055in;
+      margin-top: 0.12in;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 0.045in 0.075in;
+      border: 1px solid rgba(92, 255, 168, 0.22);
+      background: rgba(92, 255, 168, 0.07);
+      color: #d7eee0;
+      font-size: 7.35pt;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .section {
+      margin-top: 0.18in;
+    }
+
+    .section:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.1in;
+      margin: 0 0 0.115in;
+      color: #5cffa8;
+      font-size: 8.1pt;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(92, 255, 168, 0.4), transparent);
+    }
+
+    .lead {
+      padding: 0.16in 0.18in;
+      border: 1px dashed rgba(92, 255, 168, 0.34);
+      background: rgba(1, 6, 4, 0.46);
+      color: #d7eee0;
+      line-height: 1.52;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.14in;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.12in;
+    }
+
+    .panel {
+      padding: 0.13in;
+      border: 1px solid rgba(92, 255, 168, 0.15);
+      background: rgba(8, 31, 20, 0.54);
+    }
+
+    .panel h3 {
+      margin: 0 0 0.075in;
+      color: #ffb45c;
+      font-size: 8.55pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .panel p {
+      margin: 0;
+      color: #a4cbb5;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      position: relative;
+      margin: 0.055in 0;
+      padding-left: 0.13in;
+      color: #d7eee0;
+    }
+
+    li::before {
+      content: ">";
+      position: absolute;
+      left: 0;
+      color: #5cffa8;
+      font-weight: 700;
+    }
+
+    .role {
+      margin-top: 0.15in;
+      padding: 0.15in 0 0;
+      border-top: 1px solid rgba(92, 255, 168, 0.13);
+      break-inside: avoid;
+    }
+
+    .role:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .role-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.16in;
+      align-items: baseline;
+      margin-bottom: 0.055in;
+    }
+
+    .role-title {
+      color: #f0fff6;
+      font-size: 10pt;
+      font-weight: 700;
+    }
+
+    .role-title span {
+      color: #5cffa8;
+      font-weight: 600;
+    }
+
+    .time {
+      color: #ffb45c;
+      font-size: 7.75pt;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .role-note {
+      margin: 0 0 0.055in;
+      color: #7ea696;
+      font-size: 7.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .compact li {
+      margin: 0.045in 0;
+    }
+
+    .credential-list li {
+      padding-left: 0;
+    }
+
+    .credential-list li::before {
+      content: "";
+    }
+
+    .credential-list b {
+      color: #f0fff6;
+    }
+
+    .footer {
+      position: absolute;
+      z-index: 1;
+      left: 0.53in;
+      right: 0.53in;
+      bottom: 0.23in;
+      display: flex;
+      justify-content: space-between;
+      color: #527766;
+      font-size: 6.85pt;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .accent {
+      color: #5cffa8;
+    }
+
+    .warn {
+      color: #ffb45c;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="page">
+    <div class="content">
+      <div class="topline">
+        <span><span class="led"></span>Resume / platform-engineering</span>
+        <span>HARTLE.TECH</span>
+      </div>
+
+      <div class="hero">
+        <div>
+          <h1>Robert Hartle</h1>
+          <div class="subtitle">DevOps / SRE / Platform &amp; InfoSec Engineering · <span style="opacity:0.7">HARTLE.TECH</span></div>
+          <p class="value">Multi-industry platform engineer focused on secure, auditable cloud-native delivery for regulated, safety-critical, and mission-critical environments. Remote-first, open to relocation.</p>
+          <div class="chips">
+            <span class="chip">Kubernetes</span>
+            <span class="chip">OpenShift</span>
+            <span class="chip">Terraform</span>
+            <span class="chip">GitOps</span>
+            <span class="chip">DevSecOps</span>
+            <span class="chip">AI / LLM Platforms</span>
+            <span class="chip">GPU Containers</span>
+            <span class="chip">Zero Trust</span>
+          </div>
+        </div>
+
+        <aside class="terminal">
+          <div class="cmd">$ ./contact --public</div>
+          <div class="line">email: <a href="mailto:robert@hartle.tech">robert@hartle.tech</a></div>
+          <div class="line">phone: <a href="tel:+351914086535">+351 914 086 535</a></div>
+          <div class="line">web: <a href="https://hartle.tech">hartle.tech</a></div>
+          <div class="line">linkedin: <a href="https://www.linkedin.com/in/trebordias">trebordias</a></div>
+          <div class="line muted">remote-only · open to relocation</div>
+        </aside>
+      </div>
+
+      <section class="section">
+        <h2 class="section-title">Profile</h2>
+        <div class="lead">DevOps / SRE and information security engineering practice with 13+ years operating CNCF-aligned platforms, CI/CD, robotics and edge delivery, and AI-ready systems. Strong fit for environments where deployment quality, traceability, automation, and security controls have to survive both audit pressure and production incidents.</div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Operating Range</h2>
+        <div class="grid-3">
+          <div class="panel">
+            <h3>Platform</h3>
+            <p>AWS, Azure, GCP, on-prem, hybrid cloud, Kubernetes, OpenShift, Rancher, Docker, Podman, Helm, Harbor, Nexus.</p>
+          </div>
+          <div class="panel">
+            <h3>Delivery</h3>
+            <p>GitHub Actions, GitLab CI, Azure DevOps, Bitbucket, Jenkins, Terraform Cloud, Ansible / AWX, GitOps, release governance.</p>
+          </div>
+          <div class="panel">
+            <h3>Security</h3>
+            <p>DevSecOps, OWASP, IAM, secrets handling, SonarQube, Snyk, zero-trust operations, ITIL-aligned change control.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Core Skills</h2>
+        <div class="grid-2">
+          <ul class="compact">
+            <li>Infrastructure as Code: Terraform, CloudFormation, Ansible, GitOps</li>
+            <li>Cloud-native operations: containers, Kubernetes, OpenShift, observability</li>
+            <li>AI / LLM platforms: GPU containers, model-serving APIs, document grounding</li>
+            <li>Robotics & edge: embedded systems, firmware pipelines, OTA delivery</li>
+            <li>Automation: Python, Bash, PowerShell, Make-based build systems</li>
+          </ul>
+          <ul class="compact">
+            <li>Observability: Prometheus, Grafana, ELK / OpenSearch, Datadog, OpenTelemetry</li>
+            <li>Collaboration: Jira, Confluence, Agile / Scrum, technical writing</li>
+            <li>Identity & enterprise systems: Active Directory, Entra ID, Linux, Windows Server</li>
+            <li>Compliance posture: regulated industry controls, audit trails, release traceability</li>
+            <li>Developer enablement: runbooks, onboarding guides, architecture diagrams</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+    <div class="footer"><span>HARTLE.TECH / Resume</span><span>Page 01</span></div>
+  </section>
+
+  <section class="page">
+    <div class="content">
+      <div class="topline"><span><span class="led"></span>Experience log</span><span>2025 - 2024</span></div>
+
+      <section class="section">
+        <h2 class="section-title">Professional Experience</h2>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">HARTLE.TECH <span>- DevOps / DevSecOps Consultant</span></div>
+            <div class="time">2025 - Present</div>
+          </div>
+          <div class="role-note">Portugal / Remote - robotics, banking & capital markets, ERP, e-commerce, SaaS, AI / LLM platforms</div>
+          <ul>
+            <li>Built GitHub Actions CI/CD and Make-based cross-platform build systems for robotics firmware (C/C++/Assembly), with controlled release and OTA delivery to edge devices.</li>
+            <li>Designed CNCF-aligned cloud-native CI/CD for aerospace and defense workloads under strict change-control, traceability, and compliance requirements.</li>
+            <li>Implemented GPU-enabled Linux container platforms for on-prem and cloud-hosted LLMs; built Python data pipelines for document grounding and exposed models through Dockerized REST APIs.</li>
+            <li>Operated Terraform-based IaC across AWS, Azure, GCP, and on-prem environments, including Kubernetes and OpenShift on Linux and Windows Server estates with AD / Entra ID integration.</li>
+            <li>Contributed to CI/CD modernization including GoCD to GitHub Actions, GHES to GitHub Cloud, Nexus, Dynatrace, IBM API Connect, ServiceNow automation, and ITIL-aligned controls.</li>
+            <li>Authored architecture diagrams, delivery playbooks, runbooks, and onboarding guides for distributed Agile teams.</li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">PrimeIT <span>- DevOps Engineer</span></div>
+            <div class="time">2023 - 2024</div>
+          </div>
+          <div class="role-note">Remote / Europe - SEO & compliance SaaS</div>
+          <ul>
+            <li>Operated on-prem and EKS Kubernetes platforms for a global compliance-sensitive SaaS product.</li>
+            <li>Built GitHub Actions CI/CD integrated with Terraform Cloud for controlled, auditable deployments.</li>
+            <li>Maintained Ansible / AWX configuration management for secure and repeatable environments.</li>
+            <li>Integrated Jira, GitHub, and Slack for end-to-end delivery traceability and automated workflows.</li>
+            <li>Produced developer and operational documentation inside Scrum-based delivery cycles.</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+    <div class="footer"><span>HARTLE.TECH / Resume</span><span>Page 02</span></div>
+  </section>
+
+  <section class="page">
+    <div class="content">
+      <div class="topline"><span><span class="led"></span>Experience log</span><span>2023 - 2018</span></div>
+
+      <section class="section">
+        <h2 class="section-title">Professional Experience</h2>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">Encora Inc <span>- DevOps / DevSecOps Engineer</span></div>
+            <div class="time">2021 - 2023</div>
+          </div>
+          <div class="role-note">Remote / Brazil - logistics, aerospace & defense, media & audiovisual</div>
+          <ul>
+            <li>Designed Bitbucket Pipelines for high-volume logistics platforms and executed a hundreds-of-GB Oracle to MariaDB migration with Liquibase, minimal downtime, and full auditability.</li>
+            <li>Integrated SonarQube and Snyk into CI/CD pipelines to enforce quality, security scanning, and compliance gates across enterprise workloads.</li>
+            <li>Operated Azure-hosted infrastructure for global media platforms with Azure DevOps and GitLab CI pipelines for Vercel- and Sitecore-based systems.</li>
+            <li>Served on a two-engineer installer team rewriting deployment frameworks for mission-critical aerospace and defense systems, converting Terraform into Cloudify blueprints and building Kubernetes delivery platforms.</li>
+            <li>Produced Confluence documentation, migration runbooks, and operational playbooks for distributed teams.</li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">City Hall <span>- IT Analyst</span></div>
+            <div class="time">2018 - 2019</div>
+          </div>
+          <div class="role-note">Government / healthcare infrastructure</div>
+          <ul>
+            <li>Delivered systems and network administration for municipal government and hospital infrastructure.</li>
+            <li>Rebuilt municipal hospital and maternity network infrastructure and enforced security controls for sensitive medical and government data.</li>
+            <li>Participated in technical planning, public procurement, and operational documentation.</li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">Focus Sistemas <span>- Junior DevOps Engineer</span></div>
+            <div class="time">2018 - 2019</div>
+          </div>
+          <div class="role-note">Internal IT / development and QA enablement</div>
+          <ul>
+            <li>Built VirtualBox, Hyper-V, AWS, and Docker environments for development and QA; deployed GitLab, Mattermost, OwnCloud, and NGINX.</li>
+            <li>Implemented AWS EC2, Route 53, SNS / WorkMail, Lightsail, and Budgets; led SVN to Git migration and built Ansible and shell automation.</li>
+            <li>Bridged support and development teams while producing technical documentation.</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+    <div class="footer"><span>HARTLE.TECH / Resume</span><span>Page 03</span></div>
+  </section>
+
+  <section class="page">
+    <div class="content">
+      <div class="topline"><span><span class="led"></span>Experience + credentials</span><span>2015 - 2012</span></div>
+
+      <section class="section">
+        <h2 class="section-title">Professional Experience</h2>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">Independent Contractor <span>- IT Security / DevOps / Software Engineer</span></div>
+            <div class="time">2015 - 2020</div>
+          </div>
+          <div class="role-note">SMEs / multi-industry remote work</div>
+          <ul>
+            <li>Built Python, Bash, and PowerShell automation across Linux and Windows Server estates.</li>
+            <li>Designed Active Directory and Entra ID infrastructures; delivered OWASP-aligned security testing, pentesting, and IT security consulting for SMEs.</li>
+            <li>Developed front-end and static web solutions with HTML, CSS, JavaScript, Jekyll, Hugo, and GitHub Pages; built custom macOS and Linux workstations.</li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <div class="role-head">
+            <div class="role-title">Controplan <span>- DevOps / DevSecOps Engineer</span></div>
+            <div class="time">2012 - 2015</div>
+          </div>
+          <div class="role-note">ERP / e-commerce platforms</div>
+          <ul>
+            <li>Built and operated cloud-native CI/CD pipelines for ERP and e-commerce platforms across backend services, integrations, and customer-facing applications.</li>
+            <li>Implemented IaC and automated provisioning to standardize development, staging, and production environments.</li>
+            <li>Supported containerized workloads and release workflows, improving deployment consistency, rollback safety, and operational visibility.</li>
+            <li>Integrated monitoring, logging, and alerting for production operations and incident response.</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Credentials</h2>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Education</h3>
+            <ul class="credential-list">
+              <li><b>BSc, Computer Information Systems</b><br />Universidade Federal Fluminense</li>
+              <li><b>Network Administration</b><br />SENAC</li>
+              <li><b>Full-Stack Developer Bootcamp</b><br />IGTI</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Certifications & Languages</h3>
+            <ul class="credential-list">
+              <li><b>AWS SysOps</b> - AWS Certified SysOps Administrator - Associate</li>
+              <li><b>DCA</b> - Docker Certified Associate</li>
+              <li><b>OSWP</b> - Offensive Security Wireless Professional</li>
+              <li><b>RHCSA / MCSE</b> - Red Hat and Microsoft systems credentials</li>
+              <li><b>Languages</b> - English and Portuguese native; Spanish intermediate; French beginner</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="footer"><span>HARTLE.TECH / Resume</span><span>Page 04</span></div>
+  </section>
+</body>
+
+</html>

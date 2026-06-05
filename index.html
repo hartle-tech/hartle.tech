@@ -1,0 +1,2332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#03100a" />
+  <meta name="color-scheme" content="dark" />
+
+  <title>Robert Hartle · DevOps / SRE / Platform &amp; InfoSec Engineer · hartle.tech</title>
+  <meta name="description" content="Robert Hartle — DevOps, SRE and platform-security consultant. 13+ years operating Kubernetes, OpenShift, GitOps and AI-ready GPU infrastructure for regulated, safety-critical and mission-critical systems. Based in Porto, remote-first across the EU." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Robert Hartle · hartle.tech" />
+  <meta property="og:description" content="Platforms that survive the audit, the on-call, and the redesign. DevOps / SRE / Platform &amp; InfoSec consultant — regulated industries, EU remote." />
+  <meta property="og:url" content="https://hartle.tech/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      /* Phosphor scale */
+      --phosphor:    #5cffa8;
+      --phosphor-d:  #2dd685;
+      --phosphor-m:  #107a4a;
+      --phosphor-x:  rgba(92, 255, 168, 0.12);
+      --phosphor-y:  rgba(92, 255, 168, 0.06);
+
+      --amber:       #ffb45c;
+      --cyan:        #5cd8ff;
+      --red:         #ff6464;
+      --magenta:     #d27cff;
+
+      /* Surfaces */
+      --bg:          #03100a;
+      --bg-soft:     #06180f;
+      --bg-panel:    #081f14;
+      --bg-deep:     #020a06;
+      --bg-ink:      #010604;
+
+      /* Text */
+      --fg:          #d7eee0;
+      --fg-soft:     #a4cbb5;
+      --fg-dim:      #7ea696;
+      --fg-mute:     #527766;
+      --fg-faint:    #3a5849;
+
+      /* Hairlines */
+      --line:        rgba(92, 255, 168, 0.14);
+      --line-soft:   rgba(92, 255, 168, 0.07);
+      --line-faint:  rgba(92, 255, 168, 0.04);
+
+      /* Type */
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Rhythm */
+      --pad-x: clamp(20px, 5vw, 80px);
+      --section-y: clamp(56px, 8vw, 96px);
+      --radius: 5px;
+      --radius-lg: 8px;
+    }
+
+    /* ============================================================
+       RESET + BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      font-family: var(--mono);
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--fg);
+      background: var(--bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Selection */
+    ::selection { background: var(--phosphor); color: var(--bg-deep); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--phosphor-m); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--phosphor-d); }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Focus */
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--phosphor);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    /* ============================================================
+       AMBIENT BACKGROUND LAYERS (subtle, no canvas)
+       ============================================================ */
+    body::before {
+      /* faint phosphor radial wash */
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(900px 600px at 12% 8%,  rgba(92, 255, 168, 0.07), transparent 60%),
+        radial-gradient(900px 600px at 92% 90%, rgba(92, 216, 255, 0.04), transparent 60%);
+    }
+    body::after {
+      /* very subtle scanlines, whole page */
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+      opacity: 0.35;
+      mix-blend-mode: multiply;
+    }
+    /* faint vertical grid */
+    .vgrid {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: linear-gradient(to right, var(--line-faint) 1px, transparent 1px);
+      background-size: 80px 100%;
+      opacity: 0.5;
+    }
+    main, .nav, .footer { position: relative; z-index: 2; }
+
+    /* ============================================================
+       NAV
+       ============================================================ */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px var(--pad-x);
+      background: rgba(2, 10, 6, 0.78);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex; align-items: baseline; gap: 0;
+      font-weight: 600; font-size: 15px; letter-spacing: -0.3px;
+      color: var(--fg);
+    }
+    .brand b { font-weight: 600; color: var(--fg); }
+    .brand .accent { color: var(--phosphor); font-weight: 600; }
+    .brand .caret {
+      display: inline-block; width: 8px; height: 14px;
+      background: var(--phosphor); margin-left: 2px;
+      transform: translateY(2px);
+      animation: blink 1.1s step-end infinite;
+    }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+    .nav-links {
+      display: flex; gap: 22px;
+      font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
+    }
+    .nav-links a {
+      color: var(--fg-dim);
+      padding: 6px 2px;
+      border-bottom: 1px solid transparent;
+      transition: color .15s, border-color .15s;
+    }
+    .nav-links a:hover { color: var(--phosphor); }
+    .nav-links a.is-active { color: var(--phosphor); border-bottom-color: var(--phosphor); }
+
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid rgba(92, 255, 168, 0.5);
+      border-radius: var(--radius);
+      color: var(--phosphor);
+      font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
+      font-weight: 500;
+      transition: background .15s, box-shadow .15s;
+    }
+    .nav-cta:hover {
+      background: var(--phosphor-x);
+      box-shadow: 0 0 0 1px var(--phosphor), 0 0 24px rgba(92, 255, 168, 0.25);
+    }
+
+    .nav-toggle { display: none; }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .nav-toggle {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 36px;
+        background: transparent; border: 1px solid var(--line); border-radius: 4px;
+        color: var(--fg); cursor: pointer;
+      }
+      .nav.is-open .nav-links {
+        display: flex; flex-direction: column; gap: 0;
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: rgba(2, 10, 6, 0.96);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--line);
+        padding: 12px var(--pad-x) 18px;
+      }
+      .nav.is-open .nav-links a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line-soft);
+        font-size: 13px;
+      }
+      .nav.is-open .nav-links a:last-child { border-bottom: 0; }
+    }
+
+    /* ============================================================
+       LAYOUT HELPERS
+       ============================================================ */
+    section { padding: var(--section-y) var(--pad-x); position: relative; }
+    .section-soft  { background: var(--bg-soft); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+    .section-deep  { background: var(--bg-deep); }
+
+    .section-head {
+      display: flex; align-items: baseline; gap: 14px;
+      margin-bottom: clamp(28px, 4vw, 44px);
+    }
+    .section-head .num {
+      color: var(--phosphor-m);
+      font-size: 12px; letter-spacing: 1.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .section-head .label {
+      color: var(--phosphor);
+      font-size: 12px; letter-spacing: 3px;
+      text-transform: uppercase; font-weight: 600;
+    }
+    .section-head .rule {
+      flex: 1; height: 1px; margin-left: 8px;
+      background: linear-gradient(90deg, rgba(92, 255, 168, 0.35), transparent);
+    }
+
+    h1, h2, h3, h4 { font-family: var(--mono); font-weight: 600; color: var(--fg); margin: 0; }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero { padding-top: clamp(48px, 8vw, 88px); padding-bottom: clamp(48px, 8vw, 88px); }
+    .hero-meta {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      font-size: 12px; letter-spacing: 2px;
+      margin-bottom: clamp(28px, 4vw, 40px);
+    }
+    .hero-meta .available {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--phosphor);
+    }
+    .hero-meta .pulse {
+      width: 8px; height: 8px; border-radius: 4px;
+      background: var(--phosphor);
+      box-shadow: 0 0 12px var(--phosphor);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.25); opacity: 0.65; }
+    }
+    .hero-meta .where { color: var(--fg-mute); }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+    @media (max-width: 1000px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 9vw, 88px);
+      line-height: 0.98;
+      letter-spacing: -2.2px;
+      font-weight: 600;
+      margin: 0 0 24px;
+    }
+    .hero h1 .accent {
+      color: var(--phosphor);
+      text-shadow: 0 0 28px rgba(92, 255, 168, 0.4);
+    }
+    .hero h1 .dot { color: var(--phosphor); }
+
+    .hero-pitch {
+      font-size: clamp(15px, 1.5vw, 17px);
+      line-height: 1.6;
+      color: var(--fg-soft);
+      margin: 0 0 32px;
+      max-width: 560px;
+    }
+    .hero-pitch .prompt { color: var(--phosphor); }
+
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 22px;
+      border-radius: var(--radius);
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      transition: transform .12s, box-shadow .15s, background .15s;
+      cursor: pointer; border: 0;
+      font-family: var(--mono);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary {
+      background: var(--phosphor);
+      color: var(--bg-deep);
+      box-shadow: 0 0 0 1px var(--phosphor), 0 12px 40px rgba(92, 255, 168, 0.25);
+    }
+    .btn.primary:hover { box-shadow: 0 0 0 1px var(--phosphor), 0 16px 48px rgba(92, 255, 168, 0.35); }
+    .btn.ghost {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid rgba(92, 255, 168, 0.4);
+    }
+    .btn.ghost:hover { border-color: var(--phosphor); color: var(--phosphor); }
+    .btn.bare {
+      background: transparent; color: var(--fg-dim);
+      padding: 12px 4px;
+    }
+    .btn.bare:hover { color: var(--phosphor); }
+    .btn.bare.amber, a.amber-link {
+      color: var(--amber);
+    }
+    .btn.bare.amber:hover, a.amber-link:hover {
+      color: var(--amber);
+      text-shadow: 0 0 12px rgba(255, 180, 92, 0.55);
+    }
+    .contact-social a.amber-link {
+      color: var(--amber);
+      border-color: rgba(255, 180, 92, 0.4);
+    }
+    .contact-social a.amber-link:hover {
+      color: var(--amber);
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px var(--amber), 0 0 18px rgba(255, 180, 92, 0.25);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 640px) {
+      .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+    }
+    .stat .k {
+      font-size: clamp(24px, 3vw, 30px);
+      color: var(--phosphor);
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .stat .v {
+      font-size: 11px; letter-spacing: 1.4px;
+      color: var(--fg-mute);
+      margin-top: 6px; text-transform: uppercase;
+    }
+
+    /* ---- Terminal ---- */
+    .term {
+      background: var(--bg-ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(92, 255, 168, 0.08),
+        0 30px 80px -30px rgba(92, 255, 168, 0.25),
+        inset 0 1px 0 rgba(92, 255, 168, 0.05);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .term-chrome {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .term-chrome .dot { width: 10px; height: 10px; border-radius: 5px; opacity: 0.75; }
+    .term-chrome .r { background: var(--red); }
+    .term-chrome .y { background: var(--amber); }
+    .term-chrome .g { background: var(--phosphor); }
+    .term-chrome .title {
+      margin-left: 12px;
+      color: var(--fg-mute);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+    .term-body {
+      padding: 16px 18px 14px;
+      white-space: pre;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      color: var(--fg-dim);
+      /* Fixed forever. Content scrolls inside; older lines disappear
+         off the top so the latest output is always anchored at the
+         bottom. The window size never changes. */
+      height: 320px;
+    }
+    .term-body .ln { display: block; }
+    .term-body .pmt-u   { color: var(--phosphor-d); }
+    .term-body .pmt-sep { color: var(--fg-mute); }
+    .term-body .pmt-p   { color: var(--cyan); }
+    .term-body .pmt-d   { color: var(--fg-mute); }
+    .term-body .cmd     { color: var(--fg); }
+    .term-body .out     { color: var(--fg-dim); }
+    .term-body .ok      { color: var(--phosphor); }
+    .term-body .warn    { color: var(--amber); }
+    .term-body .key     { color: var(--cyan); }
+    .term-body .magenta { color: var(--magenta); }
+    .term-body .cursor {
+      display: inline-block;
+      width: 8px; height: 13px;
+      background: var(--phosphor);
+      vertical-align: -2px;
+      margin-left: 2px;
+      animation: blink 1.1s step-end infinite;
+    }
+
+    /* ============================================================
+       SERVICES
+       ============================================================ */
+    .svc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    @media (max-width: 760px) { .svc-grid { grid-template-columns: 1fr; } }
+    .svc {
+      padding: clamp(24px, 3vw, 36px);
+      background: var(--bg);
+      position: relative;
+      transition: background .2s;
+    }
+    .svc:hover { background: var(--bg-soft); }
+    .svc-id {
+      font-size: 11px;
+      color: var(--phosphor-m);
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .svc h3 {
+      font-size: clamp(20px, 2vw, 24px);
+      letter-spacing: -0.4px;
+      margin: 0 0 12px;
+    }
+    .svc-blurb {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--fg-soft);
+      margin: 0 0 20px;
+    }
+    .svc-when {
+      font-size: 12px;
+      color: var(--fg-mute);
+      margin: 0 0 20px;
+      padding-left: 14px;
+      border-left: 2px solid var(--phosphor-m);
+      font-style: normal;
+    }
+    .svc-when b { color: var(--phosphor); font-weight: 500; }
+    .stack-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 11px;
+      color: var(--phosphor-d);
+      padding: 3px 9px;
+      border: 1px solid rgba(92, 255, 168, 0.2);
+      border-radius: 3px;
+      background: rgba(92, 255, 168, 0.03);
+    }
+
+    /* ============================================================
+       STACK
+       ============================================================ */
+    .term-cmd {
+      font-size: 12px;
+      color: var(--fg-mute);
+      margin-bottom: 18px;
+      letter-spacing: 0.5px;
+    }
+    .term-cmd .p { color: var(--phosphor-d); }
+    .term-cmd .c { color: var(--cyan); }
+
+    .stack {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .stack-head {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      padding: 10px 22px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--line);
+      font-size: 10px; letter-spacing: 2px;
+      color: var(--phosphor-m); text-transform: uppercase;
+    }
+    .stack-row {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line-soft);
+      align-items: baseline;
+    }
+    .stack-row:last-child { border-bottom: 0; }
+    .stack-group { color: var(--phosphor); font-size: 13px; }
+    .stack-items { color: var(--fg); font-size: 13.5px; line-height: 1.85; }
+    .stack-items .sep { color: var(--fg-mute); padding: 0 4px; }
+
+    @media (max-width: 760px) {
+      .stack-head { grid-template-columns: 1fr; }
+      .stack-head span:nth-child(2) { display: none; }
+      .stack-row { grid-template-columns: 1fr; gap: 4px; padding: 14px 18px; }
+      .stack-items { font-size: 13px; }
+    }
+
+    /* ============================================================
+       INDUSTRIES
+       ============================================================ */
+    .industries {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 900px) { .industries { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .industries { grid-template-columns: 1fr; } }
+    .industry {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+      transition: border-color .15s, background .15s;
+    }
+    .industry:hover { border-color: var(--phosphor); background: var(--bg-soft); }
+    .industry .name {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--fg);
+    }
+    .industry svg { color: var(--phosphor); flex-shrink: 0; }
+    .industry .check { color: var(--phosphor-m); font-size: 13px; }
+
+    /* ============================================================
+       PRODUCTS / LAB
+       ============================================================ */
+    .lab-intro {
+      font-size: 14px;
+      color: var(--fg-soft);
+      margin: 0 0 28px;
+      max-width: 640px;
+      line-height: 1.6;
+    }
+    .lab-intro a {
+      color: var(--phosphor);
+      border-bottom: 1px dashed rgba(92, 255, 168, 0.5);
+      padding-bottom: 1px;
+    }
+    .lab-intro a:hover { background: var(--phosphor-x); }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+
+    .prod {
+      display: flex; flex-direction: column; gap: 14px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+      transition: border-color .15s, transform .15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .prod:hover { border-color: var(--phosphor); transform: translateY(-2px); }
+    .prod::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--phosphor), transparent);
+      opacity: 0; transition: opacity .2s;
+    }
+    .prod:hover::before { opacity: 1; }
+
+    .prod-top {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .prod-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--phosphor); letter-spacing: 1.5px;
+    }
+    .prod-live .led {
+      width: 6px; height: 6px; border-radius: 3px;
+      background: var(--phosphor);
+      box-shadow: 0 0 8px var(--phosphor);
+    }
+    .prod-arrow { color: var(--fg-mute); font-size: 13px; }
+    .prod h3 {
+      font-size: 22px; letter-spacing: -0.5px;
+      margin: 0;
+    }
+    .prod-blurb { font-size: 13px; color: var(--fg-soft); margin: 0; min-height: 42px; line-height: 1.55; }
+    .prod-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 14px; margin-top: auto;
+      border-top: 1px solid var(--line-soft);
+      font-size: 11px;
+    }
+    .prod-foot .host { color: var(--phosphor-d); }
+    .prod-foot .docs { color: var(--fg-mute); }
+    .prod-foot .docs:hover { color: var(--phosphor); }
+
+    /* ============================================================
+       EXPERIENCE
+       ============================================================ */
+    .xp { }
+    .xp-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: clamp(20px, 3vw, 40px);
+      padding: clamp(24px, 3vw, 32px) 0;
+      border-top: 1px solid var(--line);
+    }
+    .xp-row:last-child { border-bottom: 1px solid var(--line); }
+    @media (max-width: 760px) {
+      .xp-row { grid-template-columns: 1fr; gap: 14px; }
+    }
+    .xp-time { color: var(--phosphor); font-size: 14px; font-weight: 600; line-height: 1.5; }
+    .xp-time .to { color: var(--fg-soft); }
+    .xp-time .now { color: var(--amber); }
+    .xp-time .arrow { color: var(--fg-mute); }
+    .xp-place {
+      font-size: 11px; color: var(--fg-mute);
+      letter-spacing: 1px; margin-top: 4px;
+    }
+
+    .xp-head {
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .xp-role { font-size: 18px; font-weight: 600; color: var(--fg); }
+    .xp-org { font-size: 13px; color: var(--phosphor-d); }
+    .xp-org::before { content: '@ '; color: var(--fg-mute); }
+
+    .xp-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 14px; }
+    .xp-tag {
+      font-size: 10px;
+      color: var(--fg-mute);
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+    }
+    .xp-bullets { margin: 0; padding: 0; list-style: none; }
+    .xp-bullets li {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--fg-soft);
+      padding-left: 18px;
+      margin-bottom: 7px;
+      position: relative;
+    }
+    .xp-bullets li::before {
+      content: '›';
+      position: absolute; left: 0;
+      color: var(--phosphor-m);
+    }
+
+    /* ============================================================
+       CREDENTIALS
+       ============================================================ */
+    .creds {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: clamp(28px, 4vw, 48px);
+    }
+    @media (max-width: 900px) { .creds { grid-template-columns: 1fr; gap: 36px; } }
+
+    .creds h4 {
+      font-size: 11px; color: var(--phosphor); letter-spacing: 2px;
+      margin: 0 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .ed-item, .cert-item, .lang-item { margin-bottom: 16px; }
+    .ed-item .t { font-size: 14px; color: var(--fg); line-height: 1.4; }
+    .ed-item .o { font-size: 12px; color: var(--fg-mute); margin-top: 3px; }
+
+    .cert-item {
+      display: flex; align-items: baseline; gap: 12px;
+    }
+    .cert-abbr {
+      font-size: 11px; color: var(--phosphor);
+      min-width: 78px;
+      padding: 3px 6px;
+      border: 1px solid rgba(92, 255, 168, 0.3);
+      border-radius: 3px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .cert-full { font-size: 12.5px; color: var(--fg-soft); line-height: 1.4; }
+
+    .lang-item {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-faint);
+    }
+    .lang-item .name { font-size: 14px; color: var(--fg); }
+    .lang-item .lvl { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    .lang-item .lvl.native { color: var(--phosphor); }
+    .lang-item .lvl.other { color: var(--fg-mute); }
+
+    /* ============================================================
+       CONTACT
+       ============================================================ */
+    .contact { text-align: center; position: relative; overflow: hidden; }
+    .contact::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(800px 400px at 50% 100%, rgba(92, 255, 168, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+    .contact-inner { position: relative; max-width: 540px; margin: 0 auto; }
+    .contact .prompt {
+      font-size: 12px; color: var(--phosphor); letter-spacing: 3px;
+      margin-bottom: 18px;
+    }
+    .contact h2 {
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      margin: 0 0 20px;
+      font-weight: 600;
+    }
+    .contact h2 .accent { color: var(--phosphor); }
+    .contact p {
+      font-size: 15px; color: var(--fg-soft); line-height: 1.6;
+      margin: 0 0 36px;
+    }
+    .contact-buttons {
+      display: flex; flex-direction: column; gap: 10px;
+      max-width: 420px; margin: 0 auto;
+    }
+    .contact-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 22px;
+      border-radius: var(--radius);
+      font-size: 14px; letter-spacing: 0.5px;
+      text-align: left;
+    }
+    .contact-row.primary {
+      background: var(--phosphor); color: var(--bg-deep);
+      font-weight: 600;
+      box-shadow: 0 0 0 1px var(--phosphor), 0 0 30px rgba(92, 255, 168, 0.3);
+    }
+    .contact-row.primary:hover { transform: translateY(-1px); }
+    .contact-row.ghost {
+      border: 1px solid var(--line); color: var(--fg);
+    }
+    .contact-row.ghost:hover { border-color: var(--phosphor); color: var(--phosphor); }
+    .contact-row .arrow { color: var(--bg-deep); }
+    .contact-row.ghost .arrow { color: var(--fg-mute); }
+    .contact-social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .contact-social a {
+      padding: 12px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--fg-dim);
+      font-size: 13px; letter-spacing: 1px;
+      text-align: center;
+    }
+    .contact-social a:hover { color: var(--phosphor); border-color: var(--phosphor); }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .footer {
+      padding: 24px var(--pad-x);
+      border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px;
+      font-size: 11px; color: var(--fg-mute); letter-spacing: 1.2px;
+      background: var(--bg-deep);
+    }
+    .footer .status { display: inline-flex; align-items: center; gap: 8px; }
+    .footer .status .led {
+      width: 6px; height: 6px; border-radius: 3px;
+      background: var(--phosphor); box-shadow: 0 0 8px var(--phosphor);
+    }
+    @media (max-width: 560px) {
+      .footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ============================================================
+       CV PICKER (hero CTA)
+       ============================================================ */
+    .cv-picker { position: relative; display: inline-block; }
+    .cv-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 280px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 48px -10px rgba(0,0,0,0.6), 0 0 0 1px var(--phosphor-y);
+      padding: 6px;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity .14s, transform .14s;
+    }
+    .cv-picker.is-open .cv-menu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .cv-picker.is-open .cv-menu[aria-hidden="true"] { /* still open visually */ }
+    .cv-item {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .cv-item:hover { background: var(--phosphor-x); color: var(--phosphor); }
+    .cv-item .cv-name { font-size: 13px; font-weight: 600; letter-spacing: 0.3px; }
+    .cv-item .cv-sub  { font-size: 11px; color: var(--fg-mute); letter-spacing: 0.2px; }
+    .cv-item:hover .cv-sub { color: var(--phosphor-d); }
+
+    /* ============================================================
+       CONTACT REVEAL
+       ============================================================ */
+    .contact-row[data-revealed="true"] {
+      cursor: text;
+    }
+    .reveal-note {
+      font-size: 11px;
+      color: var(--fg-mute);
+      letter-spacing: 0.3px;
+      margin: 4px 0 8px;
+      min-height: 14px;
+      text-align: center;
+    }
+    .reveal-note.error { color: var(--amber); }
+    .turnstile-host {
+      display: flex; justify-content: center; padding: 10px 0 4px;
+    }
+
+    /* ============================================================
+       TERMINAL — interactive prompt + DOOM
+       ============================================================ */
+    .term-body .pmt-input {
+      caret-color: var(--phosphor);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--fg);
+      font: inherit;
+      width: 60ch;
+      max-width: 100%;
+      padding: 0;
+    }
+    .term-body .deny { color: var(--red); }
+    body.doom-incoming { transition: filter .25s ease; }
+    body.doom-incoming::before {
+      background: radial-gradient(900px 600px at 50% 50%, rgba(255,80,80,0.18), transparent 70%) !important;
+    }
+    body.doom-incoming .term { box-shadow: 0 0 0 1px var(--red), 0 0 60px rgba(255,100,100,0.45) !important; }
+
+    /* ── DOOM global hue shift ──────────────────────────────────
+       While DOOM is up, the entire site's green palette becomes
+       red — a pure hue rotation that preserves every existing
+       brightness/shade dynamic (gradients, shadows, alpha blends).
+       Applied to each top-level page child (not body) so the
+       floating .doom-window — also a body child — keeps the
+       viewport as its containing block for position:fixed.
+       The doom canvas counter-rotates so the game pixels render
+       at their true colors. */
+    body.doom-active > .vgrid,
+    body.doom-active > .nav,
+    body.doom-active > main,
+    body.doom-active > .footer { filter: hue-rotate(215deg); }
+    /* No counter-rotate on .doom-canvas — the doom window is a direct
+       body child and ISN'T in the filtered ancestor list, so the
+       canvas isn't being hue-rotated at all. (Earlier code applied a
+       -215° to "cancel" a +215° that never reached it, which made
+       DOOM's red menu render greenish.) */
+    /* Body's own dark-green base background — flip to a matching
+       dark-red so no green tint bleeds through behind the filtered
+       children. (Filter wouldn't catch body since it's the host.) */
+    body.doom-active { background: #100403; }
+    /* Document scrollbar lives on <html>, not body — swap its green
+       thumb to a matching red while DOOM is up. */
+    html.doom-active::-webkit-scrollbar-thumb { background: #7a1010; }
+    html.doom-active::-webkit-scrollbar-thumb:hover { background: #d62d2d; }
+    html.doom-active::-webkit-scrollbar-track { background: #060101; }
+
+    /* ── Floating, draggable DOOM window ────────────────────────
+       Independent from the background terminal — sits on top via
+       position:fixed, the title bar (.term-chrome) is the drag
+       handle. Dots become functional: green = fullscreen,
+       red = close. */
+    .doom-window {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(560px, 92vw);
+      z-index: 9999;
+      background: #060101;
+      border: 1px solid rgba(255, 100, 100, 0.18);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255, 100, 100, 0.10),
+        0 30px 80px -30px rgba(255, 100, 100, 0.55),
+        inset 0 1px 0 rgba(255, 100, 100, 0.06);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .doom-window .term-chrome {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px;
+      background: #1f0a08;
+      border-bottom: 1px solid rgba(255, 100, 100, 0.18);
+      cursor: grab;
+      user-select: none;
+    }
+    .doom-window.is-dragging .term-chrome { cursor: grabbing; }
+    .doom-window .term-chrome .dot {
+      width: 10px; height: 10px; border-radius: 5px;
+      opacity: 0.85;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s, opacity .12s;
+    }
+    .doom-window .term-chrome .dot:hover {
+      transform: scale(1.18);
+      box-shadow: 0 0 8px currentColor;
+      opacity: 1;
+    }
+    .doom-window .term-chrome .r { background: var(--red); }
+    .doom-window .term-chrome .g { background: var(--phosphor); }
+    .doom-window .term-chrome .title {
+      margin-left: 12px;
+      color: var(--red);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+    .doom-window .doom-body {
+      position: relative;
+      background: #000;
+      aspect-ratio: 4 / 3;
+    }
+    .doom-canvas {
+      display: block;
+      width: 100%; height: 100%;
+      background: #000;
+      image-rendering: pixelated;
+    }
+    .doom-status {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      background: rgba(0,0,0,0.92);
+      color: #ff6464;
+      font: 600 11px/1.6 var(--mono);
+      letter-spacing: 2px;
+      text-align: center;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .doom-status.is-hidden { display: none; }
+    .doom-status.is-error { color: var(--amber); }
+    /* Native browser fullscreen — make the canvas fill the screen */
+    .doom-canvas:fullscreen,
+    .doom-canvas:-webkit-full-screen {
+      width: 100vw; height: 100vh; background: #000;
+    }
+
+    /* ── DOS/Clipper-style "did you have fun?" dialog ──────────
+       Appears centered inside the .term card the moment DOOM
+       closes — Clipper-era TUI look: blue field, yellow text,
+       double-line border, grey title bar, hard DOS drop shadow.
+       OK / Enter dismisses and returns the user to a fresh
+       interactive prompt. */
+    .term { position: relative; }
+    .dos-popup {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      min-width: 280px;
+      background: #0000aa;          /* DOS blue field */
+      color: #ffff55;               /* Clipper yellow */
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 0;
+      border: 3px double #ffffff;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+      text-shadow: none;
+      animation: dos-pop 140ms steps(2, end) both;
+    }
+    .dos-popup-title {
+      background: #aaaaaa;
+      color: #000000;
+      text-align: center;
+      padding: 2px 12px;
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #ffffff;
+    }
+    .dos-popup-body {
+      padding: 18px 28px 6px;
+      text-align: center;
+      white-space: pre-line;
+    }
+    .dos-popup-actions {
+      padding: 6px 24px 18px;
+      display: flex;
+      justify-content: center;
+    }
+    .dos-popup-btn {
+      background: #aaaaaa;
+      color: #000000;
+      border: 0;
+      padding: 3px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      /* DOS bevel: light top/left, dark bottom/right, hard shadow */
+      box-shadow:
+        inset 1px 1px 0 #ffffff,
+        inset -1px -1px 0 #555555,
+        2px 2px 0 #000000;
+    }
+    .dos-popup-btn:focus,
+    .dos-popup-btn:hover {
+      background: #ffffff;
+      outline: none;
+    }
+    @keyframes dos-pop {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.94); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1);    }
+    }
+
+    /* ============================================================
+       UTILITIES
+       ============================================================ */
+    .reveal { opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="vgrid" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a href="#top" class="brand" aria-label="hartle.tech, home">
+      <b>hartle</b><span class="accent">.tech</span><span class="caret"></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#services">Services</a>
+      <a href="#stack">Stack</a>
+      <a href="#industries">Industries</a>
+      <a href="#lab">Lab</a>
+      <a href="#experience">Experience</a>
+      <a href="#credentials">Credentials</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a href="#contact" class="nav-cta">Hire me →</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 5h14M2 9h14M2 13h14" stroke-linecap="round" />
+      </svg>
+    </button>
+  </header>
+
+  <main id="top">
+
+    <!-- ============== HERO ============== -->
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="available">
+          <span class="pulse" aria-hidden="true"></span>
+          AVAILABLE · Q3 2026
+        </span>
+        <span class="where">/ REMOTE-ONLY · OPEN TO RELOCATION</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1>
+            Robert<br />
+            <span class="accent">Hartle</span><span class="dot">.</span>
+          </h1>
+          <p class="hero-pitch">
+            <span class="prompt">&gt; </span>I keep regulated, safety-critical and mission-critical
+            platforms alive — from Kubernetes &amp; OpenShift to robotics edge delivery and
+            GPU-backed LLM infrastructure. Thirteen years inside CI/CD, DevSecOps and
+            cloud-native systems across eight industries.
+          </p>
+
+          <div class="ctas">
+            <a class="btn primary" href="#contact">▶ Book an intro call</a>
+            <div class="cv-picker">
+              <button class="btn ghost" id="cv-toggle" type="button" aria-haspopup="menu" aria-expanded="false">
+                ↗ View curriculum
+              </button>
+              <div class="cv-menu" id="cv-menu" role="menu" aria-hidden="true">
+                <a class="cv-item" role="menuitem" href="robert-hartle-tech.pdf" target="_blank" rel="noopener">
+                  <span class="cv-name">Portfolio</span>
+                  <span class="cv-sub">narrative, eye-candy, dark-mode optimised</span>
+                </a>
+                <a class="cv-item" role="menuitem" href="robert-hartle-tech-print.pdf" target="_blank" rel="noopener">
+                  <span class="cv-name">Printable</span>
+                  <span class="cv-sub">classic European CV — A4, print-safe, recruiter-friendly</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat"><div class="k">13+</div><div class="v">years shipping infra</div></div>
+            <div class="stat"><div class="k">8</div><div class="v">industries shipped</div></div>
+            <div class="stat"><div class="k">3</div><div class="v">EU languages fluent</div></div>
+            <div class="stat"><div class="k">5</div><div class="v">industry certifications</div></div>
+          </div>
+        </div>
+
+        <!-- Live terminal -->
+        <div class="term" aria-hidden="true">
+          <div class="term-chrome">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span class="title">~/hartle.tech — zsh — 96×24</span>
+          </div>
+          <div class="term-body" id="term-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== SERVICES ============== -->
+    <section id="services">
+      <header class="section-head">
+        <span class="num">§ 01</span>
+        <span class="label">What I do</span>
+        <span class="rule"></span>
+      </header>
+      <div class="svc-grid">
+        <article class="svc">
+          <div class="svc-id">SVC.01</div>
+          <h3>Platform Engineering</h3>
+          <p class="svc-blurb">CNCF-aligned Kubernetes &amp; OpenShift platforms on AWS, Azure, GCP and on-prem — with the change control, traceability and audit trail regulated industries need.</p>
+          <p class="svc-when"><b>You hire me when:</b> your platform passes the demo but fails the audit.</p>
+          <div class="stack-chips">
+            <span class="chip">Kubernetes</span><span class="chip">OpenShift</span><span class="chip">Rancher</span><span class="chip">Helm</span><span class="chip">Flux</span><span class="chip">Terraform</span>
+          </div>
+        </article>
+        <article class="svc">
+          <div class="svc-id">SVC.02</div>
+          <h3>DevSecOps &amp; Compliance</h3>
+          <p class="svc-blurb">CI/CD pipelines that pass audits. OWASP, SonarQube, Snyk and secrets management wired in from day one — not bolted on the week before assessment.</p>
+          <p class="svc-when"><b>You hire me when:</b> security gates are the bottleneck shipping every release.</p>
+          <div class="stack-chips">
+            <span class="chip">GitHub Actions</span><span class="chip">Azure DevOps</span><span class="chip">GitLab CI</span><span class="chip">SonarQube</span><span class="chip">Snyk</span><span class="chip">Vault</span>
+          </div>
+        </article>
+        <article class="svc">
+          <div class="svc-id">SVC.03</div>
+          <h3>AI / LLM Infrastructure</h3>
+          <p class="svc-blurb">GPU-enabled container platforms, model-serving REST APIs, Python pipelines for document grounding, and agentic systems wired into your delivery workflows.</p>
+          <p class="svc-when"><b>You hire me when:</b> the prototype works on a laptop but won't survive a real workload.</p>
+          <div class="stack-chips">
+            <span class="chip">GPU Containers</span><span class="chip">Python</span><span class="chip">RAG</span><span class="chip">Model Serving</span><span class="chip">Agentic</span>
+          </div>
+        </article>
+        <article class="svc">
+          <div class="svc-id">SVC.04</div>
+          <h3>Robotics &amp; Edge Delivery</h3>
+          <p class="svc-blurb">Cross-platform build systems for embedded firmware (C, C++, Assembly), reproducible packaging, controlled OTA pipelines and traceable delivery to edge fleets.</p>
+          <p class="svc-when"><b>You hire me when:</b> &ldquo;works on a dev board&rdquo; needs to become &ldquo;works on the fleet.&rdquo;</p>
+          <div class="stack-chips">
+            <span class="chip">Make</span><span class="chip">GitHub Actions</span><span class="chip">OTA</span><span class="chip">Embedded Linux</span><span class="chip">C / C++</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============== STACK ============== -->
+    <section id="stack" class="section-deep">
+      <header class="section-head">
+        <span class="num">§ 02</span>
+        <span class="label">Stack</span>
+        <span class="rule"></span>
+      </header>
+      <div class="term-cmd"><span class="p">robert@hartle.tech</span><span style="color:var(--fg-mute);">:</span><span class="c">~</span><span style="color:var(--fg-mute);">$</span> kubectl get stack --all-namespaces</div>
+      <div class="stack">
+        <div class="stack-head"><span>NAMESPACE</span><span>TOOLS</span></div>
+        <div class="stack-row"><span class="stack-group">cloud-platforms</span><span class="stack-items">AWS<span class="sep">·</span>Azure<span class="sep">·</span>GCP<span class="sep">·</span>OVHcloud<span class="sep">·</span>Hetzner<span class="sep">·</span>On-prem<span class="sep">·</span>Hybrid<span class="sep">·</span>Multi-cloud</span></div>
+        <div class="stack-row"><span class="stack-group">containers-orchestration</span><span class="stack-items">Kubernetes<span class="sep">·</span>OpenShift<span class="sep">·</span>Rancher<span class="sep">·</span>Docker<span class="sep">·</span>Podman<span class="sep">·</span>Helm<span class="sep">·</span>Nexus<span class="sep">·</span>Harbor</span></div>
+        <div class="stack-row"><span class="stack-group">ci-cd-automation</span><span class="stack-items">GitHub Actions<span class="sep">·</span>Azure DevOps<span class="sep">·</span>GitLab CI<span class="sep">·</span>Jenkins<span class="sep">·</span>Bitbucket<span class="sep">·</span>Bash<span class="sep">·</span>Ansible / AWX</span></div>
+        <div class="stack-row"><span class="stack-group">infrastructure-as-code</span><span class="stack-items">Terraform<span class="sep">·</span>Terraform Cloud<span class="sep">·</span>Terrakube<span class="sep">·</span>CloudFormation<span class="sep">·</span>GitOps<span class="sep">·</span>Flux</span></div>
+        <div class="stack-row"><span class="stack-group">ai-llm-platforms</span><span class="stack-items">GPU containers<span class="sep">·</span>Model-serving APIs<span class="sep">·</span>Document grounding (RAG)<span class="sep">·</span>Agentic systems</span></div>
+        <div class="stack-row"><span class="stack-group">robotics-edge</span><span class="stack-items">Embedded systems<span class="sep">·</span>Industrial systems<span class="sep">·</span>Edge deployments<span class="sep">·</span>OTA pipelines</span></div>
+        <div class="stack-row"><span class="stack-group">observability</span><span class="stack-items">Prometheus<span class="sep">·</span>Grafana<span class="sep">·</span>ELK / OpenSearch<span class="sep">·</span>Datadog<span class="sep">·</span>OpenTelemetry<span class="sep">·</span>Dynatrace</span></div>
+        <div class="stack-row"><span class="stack-group">security-compliance</span><span class="stack-items">DevSecOps<span class="sep">·</span>OWASP<span class="sep">·</span>SonarQube<span class="sep">·</span>Snyk<span class="sep">·</span>IAM<span class="sep">·</span>Vault / OpenBao<span class="sep">·</span>Zero-trust<span class="sep">·</span>ITIL</span></div>
+        <div class="stack-row"><span class="stack-group">os-scripting</span><span class="stack-items">Linux<span class="sep">·</span>Windows Server<span class="sep">·</span>Python (Pandas)<span class="sep">·</span>Bash<span class="sep">·</span>PowerShell</span></div>
+        <div class="stack-row"><span class="stack-group">collaboration</span><span class="stack-items">Jira<span class="sep">·</span>Confluence<span class="sep">·</span>Agile / Scrum<span class="sep">·</span>Technical writing</span></div>
+      </div>
+    </section>
+
+    <!-- ============== INDUSTRIES ============== -->
+    <section id="industries">
+      <header class="section-head">
+        <span class="num">§ 03</span>
+        <span class="label">Industries shipped</span>
+        <span class="rule"></span>
+      </header>
+      <div class="industries">
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L4 22L12 17L20 22Z" stroke-linejoin="round" /></svg>Aerospace &amp; Defense</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9L12 3L21 9M5 9V19M19 9V19M9 9V19M15 9V19M3 20H21" stroke-linejoin="round" stroke-linecap="round" /></svg>Banking &amp; Capital Markets</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="9" width="14" height="10" rx="2" /><circle cx="9" cy="14" r="1.2" fill="currentColor" /><circle cx="15" cy="14" r="1.2" fill="currentColor" /><path d="M12 9V5M9 5h6" stroke-linecap="round" /></svg>Robotics</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="13" height="11" /><path d="M15 10h5l2 4v4h-7" /><circle cx="7" cy="19" r="2" /><circle cx="17" cy="19" r="2" /></svg>Logistics</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17C4 17 2 15 2 12C2 9.5 4 7.5 6.5 7.5C7 5 9 3 12 3C15.5 3 18 5.5 18 9C20.5 9 22 11 22 13.5C22 16 20 17 17 17Z" stroke-linejoin="round" /></svg>SaaS</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9L15 12L10 15V9Z" fill="currentColor" /></svg>Media &amp; Audiovisual</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5H5L7 16H19L21 8H7" stroke-linejoin="round" /><circle cx="9" cy="20" r="1.5" /><circle cx="17" cy="20" r="1.5" /></svg>E-commerce</span><span class="check">✓</span></div>
+        <div class="industry"><span class="name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10L12 4L21 10M5 10V19M9 10V19M15 10V19M19 10V19M3 20H21" stroke-linejoin="round" stroke-linecap="round" /></svg>Government &amp; Healthcare</span><span class="check">✓</span></div>
+      </div>
+    </section>
+
+    <!-- ============== LAB ============== -->
+    <section id="lab" class="section-deep">
+      <header class="section-head">
+        <span class="num">§ 04</span>
+        <span class="label">Lab products</span>
+        <span class="rule"></span>
+      </header>
+      <p class="lab-intro">
+        Side projects running on my homelab at
+        <a href="https://lab.hartle.tech" target="_blank" rel="noopener">lab.hartle.tech</a> —
+        used daily, dogfooded against the same patterns I sell to clients.
+      </p>
+      <div class="lab-grid">
+        <a class="prod" href="https://medusa.hartle.tech/" target="_blank" rel="noopener">
+          <div class="prod-top">
+            <span class="prod-live"><span class="led"></span>LIVE</span>
+            <span class="prod-arrow">↗</span>
+          </div>
+          <h3>medusa</h3>
+          <p class="prod-blurb">Self-hosted platform service running in the hartle.tech lab cluster.</p>
+          <div class="prod-foot">
+            <span class="host">medusa.hartle.tech</span>
+            <span class="docs">docs ↗</span>
+          </div>
+        </a>
+        <a class="prod" href="https://dumpsock.hartle.tech/" target="_blank" rel="noopener">
+          <div class="prod-top">
+            <span class="prod-live"><span class="led"></span>LIVE</span>
+            <span class="prod-arrow">↗</span>
+          </div>
+          <h3>dumpsock</h3>
+          <p class="prod-blurb">Socket-dump &amp; live-system diagnostics utility for production triage.</p>
+          <div class="prod-foot">
+            <span class="host">dumpsock.hartle.tech</span>
+            <span class="docs">docs ↗</span>
+          </div>
+        </a>
+        <a class="prod" href="https://neartrace.app/" target="_blank" rel="noopener">
+          <div class="prod-top">
+            <span class="prod-live"><span class="led"></span>LIVE</span>
+            <span class="prod-arrow">↗</span>
+          </div>
+          <h3>neartrace</h3>
+          <p class="prod-blurb">Proximity tracing &amp; telemetry, end-to-end. Mobile-first, edge-aware.</p>
+          <div class="prod-foot">
+            <span class="host">neartrace.app</span>
+            <span class="docs">wiki ↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============== EXPERIENCE ============== -->
+    <section id="experience">
+      <header class="section-head">
+        <span class="num">§ 05</span>
+        <span class="label">Experience</span>
+        <span class="rule"></span>
+      </header>
+      <div class="term-cmd"><span class="p">robert@hartle.tech</span><span style="color:var(--fg-mute);">:</span><span class="c">~</span><span style="color:var(--fg-mute);">$</span> git log --oneline --since=2012</div>
+
+      <div class="xp">
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2025 <span class="arrow">→</span><br /><span class="now">Present</span></div>
+            <div class="xp-place">PORTUGAL · REMOTE</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">DevOps / DevSecOps Consultant</span><span class="xp-org">HARTLE.TECH</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">Robotics</span><span class="xp-tag">Banking &amp; Capital Markets</span><span class="xp-tag">ERP</span><span class="xp-tag">E-commerce</span><span class="xp-tag">SaaS</span><span class="xp-tag">AI / LLM</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Built GitHub Actions CI/CD and Make-based cross-platform build systems for robotics firmware (C, C++, Assembly) with controlled release and OTA delivery to edge devices.</li>
+              <li>Designed CNCF-aligned cloud-native CI/CD for aerospace &amp; defense workloads under strict change-control, traceability and compliance constraints.</li>
+              <li>Stood up GPU-enabled Linux container platforms for on-prem and cloud LLMs; built Python pipelines for document grounding and exposed models via Dockerized REST APIs in CI/CD.</li>
+              <li>Operated Terraform-based IaC across AWS, Azure, GCP and on-prem — Kubernetes &amp; OpenShift on Linux and Windows Server with AD / Entra ID integration.</li>
+              <li>Led pieces of large CI/CD modernization: GoCD → GitHub Actions, GHES → GH Cloud, Nexus, Dynatrace, IBM API Connect, ServiceNow + ITIL automation.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2023 <span class="arrow">→</span><br /><span class="to">2024</span></div>
+            <div class="xp-place">REMOTE · EUROPE</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">DevOps Engineer</span><span class="xp-org">PrimeIT</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">SEO &amp; Compliance SaaS</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Operated on-prem and EKS Kubernetes platforms for a global compliance-sensitive SaaS product.</li>
+              <li>Built GitHub Actions CI/CD integrated with Terraform Cloud for controlled, auditable deployments.</li>
+              <li>Maintained Ansible / AWX configuration management for secure, repeatable environments.</li>
+              <li>Integrated Jira, GitHub and Slack for end-to-end delivery traceability.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2021 <span class="arrow">→</span><br /><span class="to">2023</span></div>
+            <div class="xp-place">REMOTE · BRAZIL</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">DevOps / DevSecOps Engineer</span><span class="xp-org">Encora Inc</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">International Logistics</span><span class="xp-tag">Aerospace &amp; Defense</span><span class="xp-tag">Media &amp; Audiovisual</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Designed Bitbucket Pipelines for high-volume logistics platforms; executed a hundreds-of-GB Oracle → MariaDB migration with Liquibase, minimal downtime and full auditability.</li>
+              <li>Integrated SonarQube and Snyk into CI/CD across enterprise workloads for quality and security gating.</li>
+              <li>Two-engineer installer team rewriting deployment frameworks for mission-critical aerospace &amp; defense — converting Terraform to Cloudify blueprints and building Kubernetes delivery platforms.</li>
+              <li>Operated Azure-hosted infrastructure for global media platforms; Vercel- and Sitecore-based delivery pipelines.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2018 <span class="arrow">→</span><br /><span class="to">2019</span></div>
+            <div class="xp-place">BRAZIL</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">IT Analyst</span><span class="xp-org">City Hall</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">Government</span><span class="xp-tag">Healthcare</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Systems and network administration for municipal government and hospital infrastructure.</li>
+              <li>Rebuilt municipal hospital and maternity networks; enforced security controls for sensitive medical and government data.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2018 <span class="arrow">→</span><br /><span class="to">2019</span></div>
+            <div class="xp-place">BRAZIL</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">Junior DevOps Engineer</span><span class="xp-org">Focus Sistemas</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">Internal IT</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Built VirtualBox, Hyper-V, AWS and Docker dev/QA environments; deployed GitLab, Mattermost, OwnCloud, NGINX.</li>
+              <li>Implemented AWS EC2, Route 53, SNS/WorkMail, Lightsail; led SVN → Git migration; built Ansible and shell automation.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2015 <span class="arrow">→</span><br /><span class="to">2020</span></div>
+            <div class="xp-place">REMOTE</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">IT Security / DevOps / Software Engineer</span><span class="xp-org">Independent Contractor</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">SMEs</span><span class="xp-tag">Multi-industry</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Python, Bash and PowerShell automation across Linux and Windows Server estates.</li>
+              <li>Designed Active Directory and Entra ID infrastructures; OWASP-aligned pentesting and IT security consulting for SMEs.</li>
+              <li>Static / front-end web (HTML, CSS, JS, Jekyll, Hugo, GitHub Pages); custom macOS and Linux workstations.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="xp-row">
+          <div>
+            <div class="xp-time">2012 <span class="arrow">→</span><br /><span class="to">2015</span></div>
+            <div class="xp-place">BRAZIL</div>
+          </div>
+          <div>
+            <div class="xp-head"><span class="xp-role">DevOps / DevSecOps Engineer</span><span class="xp-org">Controplan</span></div>
+            <div class="xp-tags">
+              <span class="xp-tag">ERP</span><span class="xp-tag">E-commerce</span>
+            </div>
+            <ul class="xp-bullets">
+              <li>Cloud-native CI/CD for ERP and e-commerce platforms across backend services, integrations and customer-facing apps.</li>
+              <li>IaC and automated provisioning to standardize dev / staging / production environments.</li>
+              <li>Containerized workloads with monitoring, logging and alerting for production operations and incident response.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============== CREDENTIALS ============== -->
+    <section id="credentials" class="section-deep">
+      <header class="section-head">
+        <span class="num">§ 06</span>
+        <span class="label">Credentials</span>
+        <span class="rule"></span>
+      </header>
+      <div class="creds">
+        <div>
+          <h4>EDUCATION</h4>
+          <div class="ed-item"><div class="t">BSc, Computer Information Systems</div><div class="o">Universidade Federal Fluminense</div></div>
+          <div class="ed-item"><div class="t">Network Administration</div><div class="o">SENAC</div></div>
+          <div class="ed-item"><div class="t">Full-Stack Developer Bootcamp</div><div class="o">IGTI</div></div>
+        </div>
+        <div>
+          <h4>CERTIFICATIONS</h4>
+          <div class="cert-item"><span class="cert-abbr">AWS SysOps</span><span class="cert-full">AWS Certified SysOps Administrator – Associate</span></div>
+          <div class="cert-item"><span class="cert-abbr">DCA</span><span class="cert-full">Docker Certified Associate</span></div>
+          <div class="cert-item"><span class="cert-abbr">OSWP</span><span class="cert-full">Offensive Security Wireless Professional</span></div>
+          <div class="cert-item"><span class="cert-abbr">RHCSA</span><span class="cert-full">Red Hat Certified System Administrator</span></div>
+          <div class="cert-item"><span class="cert-abbr">MCSE</span><span class="cert-full">Microsoft Certified Solutions Expert</span></div>
+        </div>
+        <div>
+          <h4>LANGUAGES</h4>
+          <div class="lang-item"><span class="name">English</span><span class="lvl native">Native</span></div>
+          <div class="lang-item"><span class="name">Portuguese</span><span class="lvl native">Native</span></div>
+          <div class="lang-item"><span class="name">Spanish</span><span class="lvl other">Intermediate</span></div>
+          <div class="lang-item"><span class="name">French</span><span class="lvl other">Beginner</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== CONTACT ============== -->
+    <section id="contact" class="contact">
+      <div class="contact-inner">
+        <div class="prompt">$ ./contact.sh</div>
+        <h2>Your platform passes the demo<br />but flunks the <span class="accent">audit</span>.</h2>
+        <p>That&apos;s where I come in. CNCF-aligned platforms, evidence-trail CI/CD, GPU-backed inference that survives the on-call rotation. Short call, no pitch deck — we&apos;ll figure out if there&apos;s a fit in twenty minutes.</p>
+        <div class="contact-buttons">
+          <button class="contact-row primary" id="reveal-email" type="button" data-revealed="false">
+            <span class="reveal-label">📧 Send an e-mail</span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="contact-row ghost" id="reveal-phone" type="button" data-revealed="false">
+            <span class="reveal-label">📞 Ring me</span>
+            <span class="arrow">→</span>
+          </button>
+          <div class="reveal-note" id="reveal-note" aria-live="polite"></div>
+          <div class="contact-social">
+            <a href="https://www.linkedin.com/in/trebordias" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 · ROBERT HARTLE · HARTLE.TECH</span>
+    <span class="status"><span class="led"></span>SYSTEMS OPERATIONAL</span>
+  </footer>
+
+  <script>
+    /* ============================================================
+       Live terminal — scenarios, interactive prompt, DOOM easter egg
+       ============================================================ */
+    (function () {
+      const body = document.getElementById('term-body');
+      if (!body) return;
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ── Scenario library ──────────────────────────────────────────
+      // Each scenario is an array of steps; each step is { cmd } or { out, cls }.
+      // The intro is always shown first; then we cycle a random subset of others
+      // until the user takes over the prompt.
+      const intro = [
+        { cmd: 'whoami --since 2012' },
+        { out: 'robert hartle · devops · sre · platform & infosec', cls: 'warn' },
+      ];
+
+      const scenarios = [
+        // ── Kubernetes / platform ───────────────────────────────────
+        [
+          { cmd: 'kubectl get nodes -o wide' },
+          { out: 'NAME            STATUS   ROLES           VERSION  GPU' },
+          { out: 'eu-north-1a-01  Ready    control-plane   v1.32.4  -' },
+          { out: 'eu-north-1a-02  Ready    worker          v1.32.4  -' },
+          { out: 'eu-north-1b-01  Ready    worker,gpu      v1.32.4  A100' },
+        ],
+        [
+          { cmd: 'flux get kustomizations -A' },
+          { out: 'NAMESPACE     NAME           READY  STATUS' },
+          { out: 'flux-system   flux-system    True   Applied revision: main@9c4f1a2' },
+          { out: 'flux-system   workloads      True   Applied revision: main@9c4f1a2', cls: 'ok' },
+        ],
+
+        // ── Terraform / GitOps ──────────────────────────────────────
+        [
+          { cmd: 'tofu plan -out=tfplan' },
+          { out: 'Plan: 0 to add, 0 to change, 0 to destroy.' },
+          { out: 'No changes. Your infrastructure matches the configuration.', cls: 'ok' },
+        ],
+        [
+          { cmd: 'gh workflow run release.yml --ref main' },
+          { out: '✓ run started · release.yml · sigstore attestation enabled', cls: 'ok' },
+        ],
+
+        // ── AI / LLM / MLOps ────────────────────────────────────────
+        [
+          { cmd: 'kubectl -n inference get llmservice mistral-7b' },
+          { out: 'NAME        REPLICAS  GPU  TPS    P99   STATUS' },
+          { out: 'mistral-7b  3/3       A100 287    142ms Ready', cls: 'ok' },
+        ],
+        [
+          { cmd: 'mlflow runs list --experiment rag-eval-2026Q2' },
+          { out: 'RUN_ID    METRIC: recall@5  faithfulness  latency_p95' },
+          { out: 'a18f4...  0.91              0.88          612ms' },
+          { out: 'b27e1...  0.93              0.92          478ms', cls: 'ok' },
+        ],
+        [
+          { cmd: 'ray status' },
+          { out: 'Active workers: 12   GPU(A100): 8/8   pending tasks: 0' },
+          { out: 'Cluster utilization: 78%   memory: 144/192 GiB', cls: 'ok' },
+        ],
+        [
+          { cmd: 'vllm serve meta-llama/Llama-3.3-70B-Instruct --tensor-parallel-size 4' },
+          { out: 'Loading model weights from /models/Llama-3.3-70B-Instruct ...' },
+          { out: 'INFO: started server on http://0.0.0.0:8000/v1/  (OpenAI-compatible)', cls: 'ok' },
+        ],
+        [
+          { cmd: 'kubeflow pipelines run --pipeline=feature-store-refresh' },
+          { out: 'pipeline run id: pr-2026Q2-0148  state: Running' },
+          { out: '↳ step  ingest         ✓  4m12s' },
+          { out: '↳ step  validate       ✓  53s' },
+          { out: '↳ step  publish-online ✓  2m04s', cls: 'ok' },
+        ],
+
+        // ── Security / DevSecOps ────────────────────────────────────
+        [
+          { cmd: 'trivy image --severity HIGH,CRITICAL ghcr.io/acme-corp/api:v3.7' },
+          { out: 'Total: 0 (HIGH: 0, CRITICAL: 0)' },
+          { out: '✓ image clean — proceeding to release', cls: 'ok' },
+        ],
+        [
+          { cmd: 'syft packages dir:./service -o spdx-json | sigstore attest --predicate-type sbom' },
+          { out: '✓ attestation pushed · ghcr.io/acme-corp/api@sha256:9f3a…', cls: 'ok' },
+        ],
+        [
+          { cmd: 'vault kv get -field=value secret/acme/prod/db_dsn' },
+          { out: '<<redacted>>  ttl: 3600s  policy: read-only', cls: 'warn' },
+        ],
+
+        // ── Observability ───────────────────────────────────────────
+        [
+          { cmd: 'logcli query \'{namespace="inference"} |~ "OOM"\' --since=24h --limit=3' },
+          { out: '(zero hits — last 24h)' },
+          { out: '✓ no OOM kills since last GPU autoscale tune', cls: 'ok' },
+        ],
+        [
+          { cmd: 'promtool check rules /etc/prometheus/rules/ai-slos.yml' },
+          { out: 'SUCCESS: 18 rules found, all valid', cls: 'ok' },
+        ],
+
+        // ── Easter eggs (tech-world classics) ───────────────────────
+        [
+          { cmd: 'sudo make me a sandwich' },
+          { out: 'Okay.', cls: 'ok' },
+        ],
+        [
+          { cmd: 'vim README.md' },
+          { out: '~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~  ~' },
+          { out: ':q!   (escape velocity achieved)', cls: 'warn' },
+        ],
+        [
+          { cmd: 'git push --force origin main' },
+          { out: 'fatal: dont.', cls: 'deny' },
+        ],
+        [
+          { cmd: 'chmod -R 777 /' },
+          { out: 'nope.', cls: 'deny' },
+        ],
+        [
+          { cmd: 'curl https://en.wikipedia.org/wiki/Bus_factor | grep -c hartle' },
+          { out: '0  // dont be a bus factor', cls: 'warn' },
+        ],
+        [
+          { cmd: 'echo $((42 + 0))' },
+          { out: '42 — the answer (be sure to know the question)', cls: 'warn' },
+        ],
+        [
+          { cmd: 'fortune | cowsay' },
+          { out: ' ____________________________________ ' },
+          { out: '< type \"doom\" if you dare. seriously. >' },
+          { out: ' ------------------------------------ ' },
+          { out: '        \\   ^__^' },
+          { out: '         \\  (oo)\\_______' },
+          { out: '            (__)\\       )\\/\\' },
+          { out: '                ||----w |' },
+          { out: '                ||     ||' },
+        ],
+      ];
+
+      // Non-repeating random scenario picker — keeps a shuffled deck;
+      // when the deck is exhausted, reshuffle. This way idle-driven
+      // re-runs don't repeat back-to-back.
+      function makeScenarioDeck() {
+        let deck = [];
+        function shuffle() {
+          deck = scenarios.slice();
+          for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+          }
+        }
+        shuffle();
+        return function pick() {
+          if (!deck.length) shuffle();
+          return deck.pop();
+        };
+      }
+      const pickScenario = makeScenarioDeck();
+
+      // ── fixed-window scrollback: keep terminal bounded; old lines
+      // disappear off the top so the latest scenario is always in view.
+      function pinBottom() {
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function makeCmdLine() {
+        const div = document.createElement('div');
+        div.className = 'ln';
+        div.innerHTML =
+          '<span class="pmt-u">robert@hartle.tech</span>' +
+          '<span class="pmt-sep">:</span>' +
+          '<span class="pmt-p">~/platform</span>' +
+          '<span class="pmt-sep">$ </span>' +
+          '<span class="cmd"></span>';
+        return div;
+      }
+
+      function makeOutLine(text, cls) {
+        const div = document.createElement('div');
+        div.className = 'ln';
+        const s = document.createElement('span');
+        s.className = 'out' + (cls ? ' ' + cls : '');
+        s.textContent = text;
+        div.appendChild(s);
+        return div;
+      }
+
+      function makeCursor() {
+        const c = document.createElement('span');
+        c.className = 'cursor';
+        return c;
+      }
+
+      // ── Engine ─────────────────────────────────────────────────
+      // Streaming scenario player. State = current step queue + index.
+      // When a scenario finishes, runs the supplied onDone callback.
+      // Used for both the boot sequence and idle-driven re-runs from
+      // the interactive prompt.
+      let stepQueue = [];
+      let stepIdx   = 0;
+      let onScenarioDone = null;
+      const cursor = makeCursor();
+      body.appendChild(cursor);
+
+      function playSteps(steps, onDone) {
+        stepQueue = steps;
+        stepIdx = 0;
+        onScenarioDone = onDone || null;
+        next();
+      }
+
+      // DOOM-mode pauses the scenario engine — any in-flight typeOne /
+      // next() chain checks this flag and bails out so we don't fight
+      // the user while the floating DOOM window is up.
+      function isAborted() {
+        return document.body.classList.contains('doom-active');
+      }
+
+      function next() {
+        if (isAborted()) return;
+        if (stepIdx >= stepQueue.length) {
+          const cb = onScenarioDone;
+          onScenarioDone = null;
+          if (cb) cb();
+          return;
+        }
+        const step = stepQueue[stepIdx++];
+        if (cursor.parentNode === body) body.removeChild(cursor);
+
+        if (step.cmd) {
+          const line = makeCmdLine();
+          body.appendChild(line);
+          pinBottom();
+          const cmdSpan = line.querySelector('.cmd');
+          let pos = 0;
+          const typeOne = () => {
+            if (isAborted()) return;
+            if (pos >= step.cmd.length) {
+              body.appendChild(cursor);
+              pinBottom();
+              setTimeout(next, 500 + Math.random() * 250);
+              return;
+            }
+            cmdSpan.textContent += step.cmd[pos++];
+            pinBottom();
+            setTimeout(typeOne, prefersReduced ? 0 : 22 + Math.random() * 24);
+          };
+          typeOne();
+        } else {
+          body.appendChild(makeOutLine(step.out, step.cls));
+          body.appendChild(cursor);
+          pinBottom();
+          setTimeout(next, prefersReduced ? 0 : 180 + Math.random() * 220);
+        }
+      }
+
+      // ── Boot sequence ───────────────────────────────────────────
+      // intro → 3 random scenarios → interactive shell. Then while
+      // in the shell, idle 9s or empty Enter triggers another random
+      // scenario, then back to the shell. Infinite, never repeats
+      // back-to-back (deck-shuffled picker).
+      function bootSequence() {
+        const opening = intro.concat(pickScenario(), pickScenario(), pickScenario());
+        playSteps(opening, () => {
+          // After the opening reel: a tiny "banner" then drop to shell.
+          body.appendChild(makeOutLine('', null));
+          body.appendChild(makeOutLine('-- shell drop --  type "doom" if you dare. anything else → denied.', 'warn'));
+          body.appendChild(makeOutLine('', null));
+          pinBottom();
+          interactive();
+        });
+      }
+
+      // ── Interactive prompt ──────────────────────────────────────
+      // Fixed-size terminal forever. Idle 9s OR empty Enter triggers
+      // the next random scenario; after it finishes, drop back to a
+      // fresh prompt. Real input still processed (doom, easter eggs,
+      // operation not permitted).
+      const IDLE_MS = 9000;
+      let idleTimer = null;
+      let inIdleScenario = false;
+      function armIdle(triggerFn) {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(triggerFn, IDLE_MS);
+      }
+      function disarmIdle() { clearTimeout(idleTimer); idleTimer = null; }
+
+      function runIdleScenario() {
+        if (inIdleScenario) return;
+        inIdleScenario = true;
+        // Frozen current prompt input — remove it so the scenario gets
+        // a clean canvas. The next prompt is created by the onDone cb.
+        const liveInput = body.querySelector('.pmt-input');
+        if (liveInput) {
+          // Replace with an empty span so the line stays as history
+          // (showing the prompt that we abandoned).
+          const placeholder = document.createElement('span');
+          placeholder.className = 'cmd';
+          liveInput.replaceWith(placeholder);
+        }
+        playSteps(pickScenario(), () => {
+          inIdleScenario = false;
+          newPrompt();
+        });
+      }
+
+      function interactive() {
+        if (cursor.parentNode === body) body.removeChild(cursor);
+        newPrompt();
+      }
+
+      function newPrompt() {
+        // The scenario engine parks the global block cursor in the DOM
+        // after every step. Without this removal the new prompt's
+        // <input> caret would render alongside that block cursor —
+        // two blinking cursors visible at once.
+        if (cursor.parentNode === body) body.removeChild(cursor);
+        const line = document.createElement('div');
+        line.className = 'ln';
+        line.innerHTML =
+          '<span class="pmt-u">guest@hartle.tech</span>' +
+          '<span class="pmt-sep">:</span>' +
+          '<span class="pmt-p">~</span>' +
+          '<span class="pmt-sep">$ </span>';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'pmt-input';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('aria-label', 'terminal command');
+        input.maxLength = 80;
+        line.appendChild(input);
+        body.appendChild(line);
+        pinBottom();
+        input.focus({ preventScroll: true });
+
+        armIdle(runIdleScenario);
+
+        input.addEventListener('input', () => armIdle(runIdleScenario));
+        input.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          disarmIdle();
+          const raw = input.value.trim();
+          // Replace the live input with its frozen text so the line reads like history
+          const frozen = document.createElement('span');
+          frozen.className = 'cmd';
+          frozen.textContent = raw;
+          input.replaceWith(frozen);
+
+          if (raw.toLowerCase() === 'doom') {
+            body.appendChild(makeOutLine('— sandboxed cardiac event imminent —', 'deny'));
+            pinBottom();
+            setTimeout(launchDoom, 700);
+            return;
+          }
+          if (raw === '') {
+            // Empty Enter → run the next random scenario, then prompt again.
+            runIdleScenario();
+            return;
+          }
+          // Easter-egg one-liners; everything else → operation not permitted
+          const easters = {
+            'help':       ['try: doom'],
+            'ls':         ['(curtains drawn.)'],
+            'cat /etc/shadow': ['nice try.'],
+            'exit':       ['hold the door.'],
+            'sudo !!':    ['no.'],
+            'rm -rf /':   ['absolutely not.'],
+            ':wq':        ['this isnt vim.'],
+          };
+          const replies = easters[raw.toLowerCase()] || ['operation not permitted'];
+          replies.forEach((t) => body.appendChild(makeOutLine(t, 'deny')));
+          pinBottom();
+          newPrompt();
+        });
+      }
+
+      // ── DOOM easter egg ─────────────────────────────────────────
+      let doomController = null;
+      let doomRuntimePromise = null;
+
+      function loadDoomRuntime() {
+        if (window.Dos) return Promise.resolve();
+        if (doomRuntimePromise) return doomRuntimePromise;
+        doomRuntimePromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'assets/doom/js-dos.js';
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Unable to load js-dos runtime.'));
+          document.head.appendChild(script);
+        });
+        return doomRuntimePromise;
+      }
+
+      function bootDoom(canvas, status) {
+        if (!canvas || canvas.dataset.booted === 'true') return;
+        const setStatus = (text, isError) => {
+          if (!status) return;
+          status.textContent = text;
+          status.classList.toggle('is-error', !!isError);
+          status.classList.remove('is-hidden');
+        };
+        canvas.dataset.booted = 'true';
+        canvas.setAttribute('tabindex', '0');
+        setStatus('loading js-dos runtime...');
+
+        loadDoomRuntime()
+          .then(() => new Promise((resolve, reject) => {
+            if (!window.Dos) { reject(new Error('js-dos runtime did not initialize.')); return; }
+            window.Dos(canvas, {
+              wdosboxUrl: 'assets/doom/wdosbox.js',
+              autolock: false,           // canvas takes the lock only when clicked
+              log: () => {},
+              onerror: (m) => reject(new Error(m || 'DOSBox failed.')),
+            }).ready((fs, main) => {
+              setStatus('loading shareware episode...');
+              fs.extract('assets/doom/doom-box.zip')
+                .then(() => { setStatus('launching DOOM...'); return main(['-c', 'HARTLE.BAT']); })
+                .then((ci) => {
+                  doomController = ci;
+                  window.hartleDoomController = ci;
+                  if (status) status.classList.add('is-hidden');
+                  canvas.focus({ preventScroll: true });
+                  startExitWatcher(canvas);
+                  resolve(ci);
+                })
+                .catch(reject);
+            });
+          }))
+          .catch((err) => {
+            setStatus('DOOM failed to boot · click POP OUT for the hosted fallback', true);
+            console.error(err);
+          });
+      }
+
+      // ── Launch DOOM as a floating, draggable window over the page.
+      //    The background terminal is left ENTIRELY untouched (apart
+      //    from the body-level hue shift). The doom window has its
+      //    own chrome: green dot = fullscreen, red dot = close,
+      //    title bar = drag handle.
+      const term     = document.querySelector('.term');
+
+      let doomWindow = null;
+      let exitWatcherId = null;
+      let exitDialogEl = null;
+      let exitDialogKeyHandler = null;
+
+      function stopExitWatcher() {
+        if (exitWatcherId) { clearInterval(exitWatcherId); exitWatcherId = null; }
+      }
+
+      // Poll the canvas for "no pixel change in a while" → DOSBox has
+      // exited (BAT runs `exit` the moment DOOM closes). Cheap: one
+      // pixel sample every 1.5s. Warmup gate avoids false-triggering
+      // on static title screens before the user has actually played.
+      function startExitWatcher(canvas) {
+        stopExitWatcher();
+        let ctx = null;
+        try { ctx = canvas.getContext('2d'); } catch (_) { ctx = null; }
+        if (!ctx) return;  // WebGL canvas → no cheap read; skip watcher
+        const launchedAt = Date.now();
+        let lastSig = '';
+        let stillCount = 0;
+        exitWatcherId = setInterval(() => {
+          if (!doomWindow) { stopExitWatcher(); return; }
+          let sig = '';
+          try {
+            // Sample 5 spread points — robust enough vs. one-pixel
+            // false matches, still very cheap.
+            const w = canvas.width || 320, h = canvas.height || 200;
+            const pts = [[w*0.2,h*0.2],[w*0.5,h*0.3],[w*0.5,h*0.5],[w*0.8,h*0.7],[w*0.5,h*0.85]];
+            for (const [x,y] of pts) {
+              const d = ctx.getImageData(x|0, y|0, 1, 1).data;
+              sig += d[0]+','+d[1]+','+d[2]+'|';
+            }
+          } catch (_) { return; }
+          if (sig && sig === lastSig) stillCount++;
+          else { stillCount = 0; lastSig = sig; }
+          // 20s warmup + 4 consecutive matches (~6s of stillness) = exit
+          if (Date.now() - launchedAt > 20000 && stillCount >= 4) {
+            stopExitWatcher();
+            exitDoomMode();
+          }
+        }, 1500);
+      }
+
+      function dismissExitDialog() {
+        if (exitDialogKeyHandler) {
+          document.removeEventListener('keydown', exitDialogKeyHandler);
+          exitDialogKeyHandler = null;
+        }
+        if (exitDialogEl && exitDialogEl.parentNode) exitDialogEl.parentNode.removeChild(exitDialogEl);
+        exitDialogEl = null;
+      }
+
+      // Clipper-language / DOS TUI styled "did you have fun?" dialog.
+      // Enter (or clicking OK) closes the dialog and drops the user
+      // back at a fresh shell prompt. The dialog does NOT relaunch
+      // DOOM — the user can type `doom` again whenever they want.
+      function showExitDialog() {
+        if (exitDialogEl || !term) return;
+        exitDialogEl = document.createElement('div');
+        exitDialogEl.className = 'dos-popup';
+        exitDialogEl.setAttribute('role', 'dialog');
+        exitDialogEl.setAttribute('aria-label', 'Are you having fun?');
+        exitDialogEl.innerHTML =
+          '<div class="dos-popup-title">─ hartle.tech ─</div>' +
+          '<div class="dos-popup-body">Are you having fun?\nThat’s the goal! :)</div>' +
+          '<div class="dos-popup-actions">' +
+            '<button type="button" class="dos-popup-btn">[ OK ]</button>' +
+          '</div>';
+        term.appendChild(exitDialogEl);
+        const okBtn = exitDialogEl.querySelector('.dos-popup-btn');
+        const close = () => {
+          dismissExitDialog();
+          // Hand control back to the normal shell. `doom` works again
+          // from here just like any other command.
+          if (typeof newPrompt === 'function') newPrompt();
+        };
+        okBtn.addEventListener('click', close);
+        exitDialogKeyHandler = (e) => {
+          if (e.key !== 'Enter' && e.key !== 'Escape') return;
+          e.preventDefault();
+          close();
+        };
+        document.addEventListener('keydown', exitDialogKeyHandler);
+        // Focus the OK button so screen-readers + keyboard users land
+        // on the only actionable element.
+        try { okBtn.focus({ preventScroll: true }); } catch (_) {}
+      }
+
+      function exitDoomMode() {
+        stopExitWatcher();
+        if (doomController && doomController.exit) {
+          try { doomController.exit(); } catch (_) {}
+        }
+        doomController = null;
+        window.hartleDoomController = null;
+        // Pop out of fullscreen if we're in it
+        if (document.fullscreenElement) {
+          try { document.exitFullscreen(); } catch (_) {}
+        }
+        document.body.classList.remove('doom-incoming');
+        document.body.classList.remove('doom-active');
+        document.documentElement.classList.remove('doom-active');
+        // Tear down the floating window
+        if (doomWindow && doomWindow.parentNode) {
+          doomWindow.parentNode.removeChild(doomWindow);
+        }
+        doomWindow = null;
+        // Drop a DOS-style "did you have fun?" dialog over the
+        // terminal. Closing the dialog returns the user to a normal
+        // shell prompt — it does NOT auto-restart DOOM.
+        showExitDialog();
+      }
+
+      function makeDraggable(win, handle) {
+        // Anchor stays at viewport center via translate(-50%, -50%);
+        // dragging adds an offset on top of that.
+        let dragging = false;
+        let startX = 0, startY = 0;
+        let baseX = 0, baseY = 0;
+        let offX = 0,  offY = 0;
+        const applyTransform = () => {
+          win.style.transform = `translate(calc(-50% + ${offX}px), calc(-50% + ${offY}px))`;
+        };
+        const onDown = (e) => {
+          // Don't start a drag when grabbing a chrome dot
+          if (e.target.closest('.dot')) return;
+          dragging = true;
+          win.classList.add('is-dragging');
+          startX = e.clientX; startY = e.clientY;
+          baseX = offX; baseY = offY;
+          e.preventDefault();
+        };
+        const onMove = (e) => {
+          if (!dragging) return;
+          offX = baseX + (e.clientX - startX);
+          offY = baseY + (e.clientY - startY);
+          applyTransform();
+        };
+        const onUp = () => {
+          if (!dragging) return;
+          dragging = false;
+          win.classList.remove('is-dragging');
+        };
+        handle.addEventListener('mousedown', onDown);
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        // Store removers so the window can be cleanly torn down
+        win._dragTeardown = () => {
+          handle.removeEventListener('mousedown', onDown);
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+      }
+
+      function launchDoom() {
+        dismissExitDialog();
+        if (doomWindow) {
+          // Re-entrancy guard: already up → refocus the canvas
+          const c = doomWindow.querySelector('.doom-canvas');
+          if (c) c.focus({ preventScroll: true });
+          return;
+        }
+        document.body.classList.add('doom-incoming');
+        setTimeout(() => {
+          // Build the floating window
+          doomWindow = document.createElement('div');
+          doomWindow.className = 'doom-window';
+          doomWindow.innerHTML =
+            '<div class="term-chrome">' +
+              '<span class="dot r"></span>' +
+              '<span class="dot g"></span>' +
+              '<span class="title">DOOM</span>' +
+            '</div>' +
+            '<div class="doom-body">' +
+              '<canvas class="doom-canvas" id="doom-canvas"></canvas>' +
+              '<div class="doom-status" id="doom-status">loading js-dos runtime...</div>' +
+            '</div>';
+          document.body.appendChild(doomWindow);
+          document.body.classList.add('doom-active');
+          document.documentElement.classList.add('doom-active');
+
+          const chromeEl = doomWindow.querySelector('.term-chrome');
+          const greenDot = doomWindow.querySelector('.dot.g');
+          const redDot   = doomWindow.querySelector('.dot.r');
+          const canvas   = doomWindow.querySelector('#doom-canvas');
+          const status   = doomWindow.querySelector('#doom-status');
+
+          // Chrome dot wiring
+          greenDot?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (doomController && doomController.fullscreen) {
+              try { doomController.fullscreen(); return; } catch (_) {}
+            }
+            if (canvas?.requestFullscreen) canvas.requestFullscreen();
+          });
+          redDot?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            exitDoomMode();
+          });
+
+          // Drag-by-title-bar
+          if (chromeEl) makeDraggable(doomWindow, chromeEl);
+
+          bootDoom(canvas, status);
+        }, 900);
+      }
+
+      // Allow Escape to exit DOOM (in addition to the red dot)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && doomWindow && !document.fullscreenElement) {
+          exitDoomMode();
+        }
+      });
+
+      // ── kick off the scripted run after the page settles ─────────
+      setTimeout(bootSequence, 450);
+      if (window.location.hash.toLowerCase() === '#doom') {
+        setTimeout(launchDoom, 700);
+      }
+    })();
+
+    /* ============================================================
+       Active nav highlight — scroll-position based, precise
+       ============================================================ */
+    (function () {
+      const links = Array.from(document.querySelectorAll('.nav-links a'));
+      const sections = links
+        .map((a) => ({ link: a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+        .filter((s) => s.el);
+      if (!sections.length) return;
+
+      const navHeight = () => (document.getElementById('nav')?.offsetHeight || 60);
+
+      function update() {
+        const scrollY = window.scrollY;
+        const probe = scrollY + navHeight() + 24; // a bit below the nav bar
+        // Last section near the bottom: when within 120px of page end, pick last.
+        const atBottom = (window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 120);
+        let active = sections[0];
+        if (atBottom) {
+          active = sections[sections.length - 1];
+        } else {
+          for (const s of sections) {
+            if (s.el.offsetTop <= probe) active = s;
+            else break;
+          }
+        }
+        links.forEach((l) => l.classList.toggle('is-active', l === active.link));
+      }
+
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { update(); ticking = false; });
+      }, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    })();
+
+    /* ============================================================
+       CV picker (Portfolio | Printable)
+       ============================================================ */
+    (function () {
+      const wrap = document.querySelector('.cv-picker');
+      const toggle = document.getElementById('cv-toggle');
+      const menu = document.getElementById('cv-menu');
+      if (!wrap || !toggle || !menu) return;
+      function setOpen(open) {
+        wrap.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!wrap.classList.contains('is-open'));
+      });
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+      menu.querySelectorAll('a').forEach((a) =>
+        a.addEventListener('click', () => setOpen(false))
+      );
+    })();
+
+    /* ============================================================
+       Contact reveal — one-click gate, then expose email/phone
+       (Cloudflare Turnstile is wired in once cal.hartle.tech ships;
+        meanwhile a single click is the gate — keeps the values out
+        of static HTML so naive scrapers miss them.)
+       ============================================================ */
+    (function () {
+      // Encoded so source-view scrapers don't grab them.
+      const EMAIL = atob('cm9iZXJ0QGhhcnRsZS50ZWNo');               // robert@hartle.tech
+      const PHONE_DISP = atob('KzM1MSA5MTQgMDg2IDUzNQ==');           // +351 914 086 535
+      const PHONE_TEL  = atob('KzM1MTkxNDA4NjUzNQ==');               // +351914086535
+      const note = document.getElementById('reveal-note');
+      function showNote(text, isErr) {
+        if (!note) return;
+        note.textContent = text || '';
+        note.classList.toggle('error', !!isErr);
+      }
+      function wire(btnId, valueText, hrefBuilder, labelDone) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          if (btn.dataset.revealed === 'true') {
+            window.location.href = hrefBuilder();
+            return;
+          }
+          // First click → reveal in-place; second click → open the mailto/tel handler.
+          btn.dataset.revealed = 'true';
+          const label = btn.querySelector('.reveal-label');
+          if (label) label.textContent = valueText;
+          btn.setAttribute('title', labelDone);
+          showNote('Revealed. Click again to open in your ' + labelDone + '.');
+        });
+      }
+      wire('reveal-email', EMAIL, () => 'mailto:' + EMAIL, 'mail app');
+      wire('reveal-phone', PHONE_DISP, () => 'tel:' + PHONE_TEL, 'dialer');
+    })();
+
+    /* ============================================================
+       Mobile nav toggle
+       ============================================================ */
+    (function () {
+      const nav = document.getElementById('nav');
+      const btn = document.getElementById('nav-toggle');
+      if (!nav || !btn) return;
+      btn.addEventListener('click', () => {
+        const open = nav.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      nav.querySelectorAll('.nav-links a').forEach((a) =>
+        a.addEventListener('click', () => {
+          nav.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        })
+      );
+    })();
+
+    /* ============================================================
+       Reveal-on-scroll (very subtle)
+       ============================================================ */
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      const els = document.querySelectorAll('section');
+      els.forEach((el) => el.classList.add('reveal'));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -10% 0px' });
+      els.forEach((el) => io.observe(el));
+    })();
+  </script>
+</body>
+</html>
